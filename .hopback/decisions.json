@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "items": [
+    {
+      "id": "D-1",
+      "title": "Build checkpoints before Codex and unparked-session recovery",
+      "status": "decided",
+      "context": "First concierge after MVP merge. Biggest gap vs the core hypothesis: a session that ends without /park (closed terminal, crash, usage limit - frequent for this developer) leaves no handoff; brief only warns.",
+      "options": [
+        {
+          "name": "Checkpoints",
+          "tradeoffs": "cheapest fix, PRD-required (Phase 2, 9.4), no adapter work"
+        },
+        {
+          "name": "Codex adapter",
+          "tradeoffs": "closes criterion 14, but interrupted sessions still leave nothing to hand over"
+        },
+        {
+          "name": "Background recovery",
+          "tradeoffs": "fullest fix, heavier and adapter-dependent; better layered on checkpoints"
+        }
+      ],
+      "decision": "Checkpoints (T-1) next; then recovery (T-2) or Codex (T-3).",
+      "rationale": "Checkpoints give interrupted sessions a usable resume point at low cost and are a prerequisite for both good recovery and cross-agent handoff.",
+      "created_at": "2026-11-06T18:43:49.06982Z",
+      "decided_at": "2026-11-06T18:43:49.06982Z",
+      "source_session": "20261106T184149Z-7c41d6",
+      "recorded_by": "claude-code"
+    },
+    {
+      "id": "D-2",
+      "title": "How should Hopback hold developer feedback and questions?",
+      "status": "open",
+      "context": "Dogfooding on another project: developer feedback after testing a milestone was forced into tasks. Lost: link to what it's about (agent misused depends_on as 'relates to'), questions (answered only in chat), and a lifecycle (raised/answered/accepted/converted). Concierge leans A since questions and lifecycle don't fit tasks, but A adds a schema.",
+      "options": [
+        {
+          "name": "A: new feedback record (F-n)",
+          "tradeoffs": "type bug/request/question, about task/milestone, status raised/answered/accepted/converted, links to resulting task or decision; cleanest model but a new file and schema"
+        },
+        {
+          "name": "B: extend tasks",
+          "tradeoffs": "add related/about field, reported-vs-proposed split, question type; no new file but questions and lifecycle fit poorly"
+        },
+        {
+          "name": "C: protocol only",
+          "tradeoffs": "questions become open decisions, user words verbatim in task descriptions; zero code but no about-link or lifecycle"
+        }
+      ],
+      "created_at": "2026-11-06T18:48:32.1014032Z",
+      "source_session": "20261106T184149Z-7c41d6",
+      "recorded_by": "claude-code"
+    }
+  ]
+}

@@ -79,3 +79,9 @@ Development happens on Windows, so the file-replace and locking strategy must wo
 - §18 sets the order of work before implementing: identify ambiguities, investigate agent integration mechanisms and native-resume support, propose the data model, design the protocol and JSON schemas, settle concurrency and persistence, then plan the MVP. MVP phases are in §14; acceptance criteria are in §15.
 - Keep confirmed requirements separate from proposals. Go, SQLite, MCP and Tauri/React are *proposed* (§12), not mandated.
 - The open questions in §16 (TUI vs CLI, worktree to project mapping, SQLite/file sync, conflict resolution, MCP timing and others) should be investigated and brought to the user, not quietly decided in code.
+
+<!-- hopback:begin -->
+## Hopback
+
+This project uses Hopback for project continuity. Read `.hopback/HOPBACK.md` at the start of a session and follow it: record project-level changes with the `hopback` command, and when the developer asks to park, follow its parking procedure.
+<!-- hopback:end -->

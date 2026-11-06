@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "revision": 3,
+  "updated_at": "2026-11-06T18:48:32.1014032Z",
+  "updated_by": {
+    "session": "20261106T184149Z-7c41d6",
+    "agent": "claude-code"
+  },
+  "project_status": "active",
+  "mode": "between_features",
+  "bottom_line": "MVP is merged and Hopback is being dogfooded. Next pick is open for the next concierge: T-10 (small HOPBACK.md fix for origin misattribution) is ranked first; T-1 checkpoints remains the main feature. D-2 (how to hold feedback) needs a decision before T-11.",
+  "recommended_next": {
+    "task_id": "T-1",
+    "reason": "Biggest gap vs the core promise: sessions ending without /park leave nothing to resume from. Checkpoints are the cheapest PRD-required fix and underpin recovery and cross-agent handoff."
+  },
+  "alternatives": [
+    {
+      "task_id": "T-10",
+      "reason": "Small protocol fix; every dogfooding session until then risks agent ideas recorded as user-origin. Concierge suggested doing it before T-1; developer deferred the pick to next session."
+    },
+    {
+      "task_id": "T-3",
+      "reason": "Codex adapter closes acceptance criterion 14 and proves the agent-agnostic core"
+    }
+  ]
+}
