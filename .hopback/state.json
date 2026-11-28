@@ -1,26 +1,26 @@
 {
   "schema_version": 1,
-  "revision": 3,
-  "updated_at": "2026-11-06T18:48:32.1014032Z",
+  "revision": 5,
+  "updated_at": "2026-11-28T08:11:00.3668014Z",
   "updated_by": {
-    "session": "20261106T184149Z-7c41d6",
+    "session": "20261128T080755Z-51fb06",
     "agent": "claude-code"
   },
   "project_status": "active",
   "mode": "between_features",
-  "bottom_line": "MVP is merged and Hopback is being dogfooded. Next pick is open for the next concierge: T-10 (small HOPBACK.md fix for origin misattribution) is ranked first; T-1 checkpoints remains the main feature. D-2 (how to hold feedback) needs a decision before T-11.",
+  "bottom_line": "MVP is merged and being dogfooded; nothing built since. 2026-11-28 concierge settled the plan: T-10 (protocol/batch-doc fix) next, then T-1 checkpoints, then T-11 feedback records (D-2 resolved as option A).",
   "recommended_next": {
-    "task_id": "T-1",
-    "reason": "Biggest gap vs the core promise: sessions ending without /park leave nothing to resume from. Checkpoints are the cheapest PRD-required fix and underpin recovery and cross-agent handoff."
+    "task_id": "T-10",
+    "reason": "Small fix that stops ongoing damage: every dogfooding session can record agent ideas as user-origin, and agents' first batch fails on the documented field names. Developer chose it on 2026-11-28, with T-1 to follow immediately."
   },
   "alternatives": [
     {
-      "task_id": "T-10",
-      "reason": "Small protocol fix; every dogfooding session until then risks agent ideas recorded as user-origin. Concierge suggested doing it before T-1; developer deferred the pick to next session."
+      "task_id": "T-1",
+      "reason": "Planned right after T-10: biggest PRD gap, since sessions ending without /park leave nothing to resume from. Base for T-2."
     },
     {
-      "task_id": "T-3",
-      "reason": "Codex adapter closes acceptance criterion 14 and proves the agent-agnostic core"
+      "task_id": "T-11",
+      "reason": "Unblocked now that D-2 is resolved (option A: F-n feedback records). Sequenced after T-1."
     }
   ]
 }

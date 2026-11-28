@@ -4,13 +4,14 @@
     {
       "id": "T-10",
       "title": "Fix HOPBACK.md: origin rule and batch field names",
-      "description": "Two protocol-template fixes found while dogfooding.\n1) Origin rule: 'explicit request -\u003e --origin user' let an agent record its own proposed fix (answer to a developer question) as a user-origin task (seen on another project: T-19 there). This breaches the MVP anti-goal 'agent-invented features silently appear in the backlog'. Clarify: the developer's request covers their reported problem/words; any agent-proposed solution is an agent idea - ask first or keep it separate. Questions: answer in chat; if the answer implies a choice, record an open decision, not a task.\n2) Batch docs say ops take the command's fields in snake_case, but --option maps to options:[{name,tradeoffs}] and next set --alt maps to alternatives:[{task_id,reason}]. Agents' first batch fails. Fix the docs (and/or accept the documented shapes).",
+      "description": "Two protocol-template fixes found while dogfooding.\n1) Origin rule: 'explicit request -\u003e --origin user' let an agent record its own proposed fix (answer to a developer question) as a user-origin task (seen on another project: T-19 there). This breaches the MVP anti-goal 'agent-invented features silently appear in the backlog'. Clarify: the developer's request covers their reported problem/words; any agent-proposed solution is an agent idea - ask first or keep it separate. Questions: answer in chat; if the answer implies a choice, record an open decision, not a task (interim until T-11 feedback records exist).\n2) Batch docs say ops take the command's fields in snake_case, but --option maps to options:[{name,tradeoffs}], next set --alt maps to alternatives:[{task_id,reason}], and task_update / decision_resolve take 'id' (not 'task_id' as the docs list). Agents' first batch fails. Fix the docs (and/or accept the documented shapes). Confirmed in store/ops_tasks.go and ops_project.go on 2026-11-28.",
       "type": "bug",
       "priority": "high",
-      "status": "planned",
+      "status": "completed",
       "rank": 1,
       "created_at": "2026-11-06T18:48:32.1014032Z",
-      "updated_at": "2026-11-06T18:48:32.1014032Z",
+      "updated_at": "2026-11-28T08:16:31.0685131Z",
+      "completed_at": "2026-11-28T08:16:31.0685131Z",
       "source_session": "20261106T184149Z-7c41d6",
       "recorded_by": "claude-code",
       "origin": "user_requested"
@@ -32,13 +33,13 @@
     {
       "id": "T-11",
       "title": "Feedback and questions as first-class records",
-      "description": "Implement whatever D-2 decides (feedback record vs extended tasks vs protocol-only). Blocked on D-2. Note: linking feedback to 'this milestone' also touches T-6 (milestones).",
+      "description": "Implement D-2 option A: a new feedback record (F-n) in its own .hopback file with a documented schema. Fields: type bug/request/question, about (task or milestone), the developer's words verbatim, status raised/answered/accepted/converted, and links to the resulting task or decision. Needs CLI plus batch ops (same core), brief/context output, and HOPBACK.md guidance so agents record developer feedback here instead of misusing tasks and depends_on. Once built, update the interim 'questions' guidance that T-10 adds. A milestone about-link depends on T-6 (milestones), so link to tasks only at first. Sequenced after T-10 and T-1 (2026-11-28 concierge).",
       "type": "feature",
       "priority": "medium",
-      "status": "idea",
+      "status": "planned",
       "rank": 3,
       "created_at": "2026-11-06T18:48:32.1014032Z",
-      "updated_at": "2026-11-06T18:48:32.1014032Z",
+      "updated_at": "2026-11-28T08:11:00.3668014Z",
       "source_session": "20261106T184149Z-7c41d6",
       "recorded_by": "claude-code",
       "origin": "user_requested"
@@ -171,6 +172,20 @@
       "source_session": "20261106T184149Z-7c41d6",
       "recorded_by": "claude-code",
       "origin": "agent_suggested"
+    },
+    {
+      "id": "T-13",
+      "title": "next set --alt: allow decisions/brainstorms as alternatives",
+      "description": "Found while dogfooding on another project: 'hopback next set --alt' accepts only task IDs, so an open decision or brainstorm (there D-15, a lookups brainstorm) was refused and had to be left out of the alternatives. The next concierge then doesn't see it in the recommendation. Options: accept D-n in --alt (and in state alternatives), or let brainstorms be recorded as research/idea tasks so they fit. Related to T-10 (CLI and batch shapes not matching the docs); consider fixing together.",
+      "type": "improvement",
+      "priority": "medium",
+      "status": "idea",
+      "rank": 13,
+      "created_at": "2026-11-11T16:28:49.1521238Z",
+      "updated_at": "2026-11-11T16:28:49.1521238Z",
+      "source_session": "20261111T162737Z-37ca98",
+      "recorded_by": "claude-code",
+      "origin": "user_requested"
     }
   ]
 }

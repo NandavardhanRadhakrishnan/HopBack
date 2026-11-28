@@ -6,7 +6,8 @@
   "agent": "claude-code",
   "native_session_id": "803f25f5-4bd7-4e07-84bb-2ccc30cd9874",
   "name": "hopback concierge: hopback",
-  "status": "active",
+  "status": "completed",
   "launched": true,
-  "started_at": "2026-11-06T18:41:49.5806138Z"
+  "started_at": "2026-11-06T18:41:49.5806138Z",
+  "ended_at": "2026-11-06T19:14:06.6858638Z"
 }

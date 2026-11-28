@@ -30,7 +30,7 @@
     {
       "id": "D-2",
       "title": "How should Hopback hold developer feedback and questions?",
-      "status": "open",
+      "status": "decided",
       "context": "Dogfooding on another project: developer feedback after testing a milestone was forced into tasks. Lost: link to what it's about (agent misused depends_on as 'relates to'), questions (answered only in chat), and a lifecycle (raised/answered/accepted/converted). Concierge leans A since questions and lifecycle don't fit tasks, but A adds a schema.",
       "options": [
         {
@@ -46,7 +46,10 @@
           "tradeoffs": "questions become open decisions, user words verbatim in task descriptions; zero code but no about-link or lifecycle"
         }
       ],
+      "decision": "A: new feedback record (F-n): type bug/request/question, about-link to a task or milestone, status raised/answered/accepted/converted, links to the resulting task or decision.",
+      "rationale": "Developer's choice (2026-11-28 concierge). Questions and a lifecycle don't fit tasks (B) or decisions (C). The concierge had suggested C first with A later if needed; the developer chose to go straight to A.",
       "created_at": "2026-11-06T18:48:32.1014032Z",
+      "decided_at": "2026-11-28T08:11:00.3668014Z",
       "source_session": "20261106T184149Z-7c41d6",
       "recorded_by": "claude-code"
     }
