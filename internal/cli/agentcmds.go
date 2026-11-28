@@ -35,7 +35,7 @@ func addAgentCommands(root *cobra.Command, a *App) {
 	next.AddCommand(a.nextSetCmd())
 	sess := &cobra.Command{Use: "session", Short: "The current agent session"}
 	sess.AddCommand(a.sessionParkCmd(), a.sessionCheckpointCmd(), a.sessionCurrentCmd())
-	root.AddCommand(task, decision, arch, review, state, next, a.batchCmd(), sess)
+	root.AddCommand(task, decision, arch, review, state, next, a.feedbackCmd(), a.batchCmd(), sess)
 }
 
 // apply runs ops attributed to the current session and reports success.
@@ -125,6 +125,12 @@ func (a *App) contextCmd() *cobra.Command {
 					decisions = append(decisions, d)
 				}
 			}
+			feedback := []model.Feedback{}
+			for _, f := range snap.Feedback.Items {
+				if f.IsOpen() {
+					feedback = append(feedback, f)
+				}
+			}
 			handoff := ""
 			if last, err := pc.Sessions.LatestParkedBuild(); err != nil {
 				return err
@@ -145,14 +151,14 @@ func (a *App) contextCmd() *cobra.Command {
 			}
 			return a.printJSON(map[string]any{
 				"project": pc.Store.Project, "state": snap.State, "open_tasks": open, "needs_review": review,
-				"open_decisions": decisions, "latest_handoff": handoff, "latest_checkpoint": checkpoint, "current_session": cur,
+				"open_decisions": decisions, "open_feedback": feedback, "latest_handoff": handoff, "latest_checkpoint": checkpoint, "current_session": cur,
 			})
 		},
 	}
 }
 
 func (a *App) taskAddCmd() *cobra.Command {
-	var title, desc, typ, prio, status, deps, origin string
+	var title, desc, typ, prio, status, deps, origin, from string
 	cmd := &cobra.Command{
 		Use:   "add",
 		Short: "Add a backlog item",
@@ -167,7 +173,7 @@ func (a *App) taskAddCmd() *cobra.Command {
 					return nil, &store.ValidationError{Msg: err.Error()}
 				}
 				return []store.Op{store.TaskAdd{Title: title, Description: desc, Type: model.TaskType(typ), Priority: model.Priority(prio),
-					Status: model.TaskStatus(status), DependsOn: splitList(deps), Origin: o}}, nil
+					Status: model.TaskStatus(status), DependsOn: splitList(deps), Origin: o, FromFeedback: from}}, nil
 			}, firstCreated)
 		},
 	}
@@ -179,6 +185,7 @@ func (a *App) taskAddCmd() *cobra.Command {
 	f.StringVar(&status, "status", "", "idea|planned|in_progress|blocked (default planned)")
 	f.StringVar(&deps, "depends-on", "", "comma-separated task IDs")
 	f.StringVar(&origin, "origin", "", "user|agent")
+	f.StringVar(&from, "from-feedback", "", "feedback ID this task comes from (marks it converted)")
 	return cmd
 }
 
@@ -274,7 +281,7 @@ func (a *App) taskReorderCmd() *cobra.Command {
 }
 
 func (a *App) decisionAddCmd() *cobra.Command {
-	var title, ctx, decision, rationale, supersedes string
+	var title, ctx, decision, rationale, supersedes, from string
 	var options []string
 	cmd := &cobra.Command{
 		Use:   "add",
@@ -282,7 +289,7 @@ func (a *App) decisionAddCmd() *cobra.Command {
 		Args:  cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			return a.write(func() ([]store.Op, error) {
-				op := store.DecisionAdd{Title: title, Context: ctx, Decision: decision, Rationale: rationale, Supersedes: supersedes}
+				op := store.DecisionAdd{Title: title, Context: ctx, Decision: decision, Rationale: rationale, Supersedes: supersedes, FromFeedback: from}
 				for _, o := range options {
 					name, trade := splitPair(o)
 					op.Options = append(op.Options, model.Option{Name: name, Tradeoffs: trade})
@@ -298,6 +305,7 @@ func (a *App) decisionAddCmd() *cobra.Command {
 	f.StringVar(&decision, "decision", "", "what was decided (omit for an open decision)")
 	f.StringVar(&rationale, "rationale", "", "why")
 	f.StringVar(&supersedes, "supersedes", "", "decision ID this replaces")
+	f.StringVar(&from, "from-feedback", "", "feedback ID this decision comes from (marks it converted)")
 	return cmd
 }
 

@@ -29,6 +29,9 @@ type TaskAdd struct {
 	Status      model.TaskStatus `json:"status,omitempty"`
 	DependsOn   []string         `json:"depends_on,omitempty"`
 	Origin      model.Origin     `json:"origin"`
+	// FromFeedback links the new task to the feedback it came from and marks
+	// that feedback converted.
+	FromFeedback string `json:"from_feedback,omitempty"`
 }
 
 func (op TaskAdd) Apply(tx *Tx) error {
@@ -64,6 +67,11 @@ func (op TaskAdd) Apply(tx *Tx) error {
 	if err := checkTasksExist(tx, op.DependsOn); err != nil {
 		return err
 	}
+	if op.FromFeedback != "" {
+		if _, err := tx.feedback(op.FromFeedback); err != nil {
+			return err
+		}
+	}
 	ids := make([]string, 0, len(tx.Backlog.Items))
 	rank := 0
 	for _, it := range tx.Backlog.Items {
@@ -84,6 +92,9 @@ func (op TaskAdd) Apply(tx *Tx) error {
 	tx.MarkBacklog()
 	tx.Emit(model.EvTaskCreated, map[string]any{"task_id": t.ID, "title": t.Title, "origin": string(origin)})
 	tx.created = append(tx.created, t.ID)
+	if op.FromFeedback != "" {
+		return convertFeedback(tx, op.FromFeedback, t.ID)
+	}
 	return nil
 }
 

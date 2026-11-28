@@ -17,6 +17,8 @@ var batchOps = map[string]func() Op{
 	"review_clear":        func() Op { return &ReviewClear{} },
 	"state_set":           func() Op { return &StateSet{} },
 	"next_set":            func() Op { return &NextSet{} },
+	"feedback_add":        func() Op { return &FeedbackAdd{} },
+	"feedback_update":     func() Op { return &FeedbackUpdate{} },
 }
 
 // DecodeBatch parses a JSON array of {"op": "<name>", ...fields} items.
@@ -75,6 +77,10 @@ func deref(op Op) Op {
 	case *StateSet:
 		return *v
 	case *NextSet:
+		return *v
+	case *FeedbackAdd:
+		return *v
+	case *FeedbackUpdate:
 		return *v
 	}
 	return op

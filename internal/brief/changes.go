@@ -29,11 +29,15 @@ func ChangesSince(events []model.Event, since time.Time, limit int) []string {
 			detail = " " + id
 		} else if id, ok := e.Data["decision_id"].(string); ok && id != "" {
 			detail = " " + id
+		} else if id, ok := e.Data["feedback_id"].(string); ok && id != "" {
+			detail = " " + id
 		}
 		if t, ok := e.Data["title"].(string); ok && t != "" {
 			detail += ` "` + t + `"`
 		} else if s, ok := e.Data["summary"].(string); ok && s != "" {
 			detail += ` "` + s + `"`
+		} else if s, ok := e.Data["text"].(string); ok && s != "" {
+			detail += ` "` + truncate(s, 60) + `"`
 		}
 		out = append(out, fmt.Sprintf("%s  %s%s (%s)", e.TS.Format("2006-01-02"), e.Type, detail, e.Agent))
 	}

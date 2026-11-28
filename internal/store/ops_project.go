@@ -34,6 +34,9 @@ type DecisionAdd struct {
 	Decision   string         `json:"decision,omitempty"`
 	Rationale  string         `json:"rationale,omitempty"`
 	Supersedes string         `json:"supersedes,omitempty"`
+	// FromFeedback links the new decision to the feedback it came from and
+	// marks that feedback converted.
+	FromFeedback string `json:"from_feedback,omitempty"`
 }
 
 func (op DecisionAdd) Apply(tx *Tx) error {
@@ -53,6 +56,11 @@ func (op DecisionAdd) Apply(tx *Tx) error {
 			return err
 		}
 		superseded = d
+	}
+	if op.FromFeedback != "" {
+		if _, err := tx.feedback(op.FromFeedback); err != nil {
+			return err
+		}
 	}
 	ids := make([]string, 0, len(tx.Decisions.Items))
 	for _, d := range tx.Decisions.Items {
@@ -74,6 +82,9 @@ func (op DecisionAdd) Apply(tx *Tx) error {
 	tx.MarkDecisions()
 	tx.Emit(model.EvDecisionRecorded, map[string]any{"decision_id": d.ID, "status": string(d.Status), "title": d.Title})
 	tx.created = append(tx.created, d.ID)
+	if op.FromFeedback != "" {
+		return convertFeedback(tx, op.FromFeedback, d.ID)
+	}
 	return nil
 }
 

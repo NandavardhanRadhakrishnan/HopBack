@@ -37,6 +37,7 @@ type Brief struct {
 	Mode                                        model.Mode
 	BottomLine                                  string
 	NeedsDecision                               []string
+	OpenFeedback                                []string
 	RecommendedNext                             string
 	Why, StoppedAt, NextStep                    string
 	RecentlyDone                                []string
@@ -108,6 +109,15 @@ func Build(in Input) Brief {
 	for _, d := range snap.Decisions.Items {
 		if d.Status == "open" {
 			b.NeedsDecision = append(b.NeedsDecision, fmt.Sprintf("%-6s%s", d.ID, d.Title))
+		}
+	}
+	for _, f := range snap.Feedback.Items {
+		if f.IsOpen() {
+			line := fmt.Sprintf("%-6s%s: %s", f.ID, f.Type, truncate(f.Text, 70))
+			if len(f.About) > 0 {
+				line += " (about " + strings.Join(f.About, ", ") + ")"
+			}
+			b.OpenFeedback = append(b.OpenFeedback, line)
 		}
 	}
 	tasks := byRank(snap.Backlog.Items)
@@ -225,11 +235,13 @@ func Render(w io.Writer, b Brief) {
 	if b.Empty {
 		fmt.Fprintln(w, "\nNo brief yet. Talk to the concierge to plan, or start building.")
 		section(w, "NEEDS YOUR DECISION", b.NeedsDecision...)
+		section(w, "OPEN FEEDBACK", b.OpenFeedback...)
 		checkpoint()
 		return
 	}
 	section(w, "BOTTOM LINE", b.BottomLine)
 	section(w, "NEEDS YOUR DECISION", b.NeedsDecision...)
+	section(w, "OPEN FEEDBACK", b.OpenFeedback...)
 	section(w, "RECOMMENDED NEXT", b.RecommendedNext)
 	checkpoint()
 	if b.Mode == "mid_feature" {

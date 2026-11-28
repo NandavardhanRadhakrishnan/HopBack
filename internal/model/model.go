@@ -165,3 +165,30 @@ type Event struct {
 	Agent   string         `json:"agent"`
 	Data    map[string]any `json:"data,omitempty"`
 }
+
+// Feedback is something the developer said about the project: a bug they
+// hit, a request, or a question. Text holds their words verbatim. A feedback
+// item is open while it is raised; it closes when it is answered, accepted,
+// converted into tasks or decisions (ConvertedTo), or dismissed.
+type Feedback struct {
+	ID            string         `json:"id"`
+	Type          FeedbackType   `json:"type"`
+	Text          string         `json:"text"`
+	About         []string       `json:"about,omitempty"`
+	Status        FeedbackStatus `json:"status"`
+	Answer        string         `json:"answer,omitempty"`
+	Note          string         `json:"note,omitempty"`
+	ConvertedTo   []string       `json:"converted_to,omitempty"`
+	CreatedAt     time.Time      `json:"created_at"`
+	UpdatedAt     time.Time      `json:"updated_at"`
+	SourceSession string         `json:"source_session,omitempty"`
+	RecordedBy    string         `json:"recorded_by,omitempty"`
+}
+
+// IsOpen reports whether the feedback still waits to be acted on.
+func (f Feedback) IsOpen() bool { return f.Status == "raised" }
+
+type FeedbackList struct {
+	SchemaVersion int        `json:"schema_version"`
+	Items         []Feedback `json:"items"`
+}
