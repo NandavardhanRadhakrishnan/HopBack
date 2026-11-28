@@ -195,10 +195,11 @@
       "description": "Done in Claude Design (handoff doc https://claude.ai/artifact/WfhiWQHhG4yQ8UJqSdvwcC): lowercase half-block 'hopback', 4x41, dotted hop line k-\u003eh, per-letter colour bands; light palette moss/ochre/signal adjusted. Built into internal/tui/theme.go on feat/tui. Remaining check in a real terminal: hop line visibility (swap the dotted line for a solid one if faint), corners touching the risers, light/dark detection.",
       "type": "improvement",
       "priority": "low",
-      "status": "in_progress",
+      "status": "completed",
       "rank": 14,
       "created_at": "2026-11-28T10:33:09.6205938Z",
-      "updated_at": "2026-11-28T11:18:17.4821155Z",
+      "updated_at": "2026-11-28T11:25:27.6099611Z",
+      "completed_at": "2026-11-28T11:25:27.6099611Z",
       "source_session": "20261128T091624Z-743e26",
       "recorded_by": "claude-code",
       "origin": "user_requested"

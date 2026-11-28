@@ -1,23 +1,23 @@
 {
   "schema_version": 1,
-  "revision": 14,
-  "updated_at": "2026-11-28T09:51:13.1752764Z",
+  "revision": 15,
+  "updated_at": "2026-11-28T11:25:27.8875059Z",
   "updated_by": {
     "session": "20261128T091624Z-743e26",
     "agent": "claude-code"
   },
   "project_status": "active",
   "mode": "mid_feature",
-  "bottom_line": "T-9 TUI is built on branch feat/tui and restyled after the developer's 'not beautiful' feedback (D-7: tables, Nerd icons, wordmark, trail-marker colours). Waiting on the developer's look in Windows Terminal, then the PR.",
+  "bottom_line": "The T-9 interactive TUI is done and in a PR from feat/tui: picker, brief, backlog/decisions/feedback views, backlog editing, restyled (D-7) with the Claude Design wordmark (T-14). It merges once you've reviewed it.",
   "current_feature": {
     "task_id": "T-9",
     "why": "Every session opens on the hopback screen; D-5 chose full scope (views plus backlog editing).",
-    "stopped_at": "Restyle committed (8d90f68); frames reviewed as rendered HTML screenshots. Developer hasn't seen the restyle in a real terminal yet.",
-    "next_step": "Developer runs bin/hopback-tui.exe; adjust the look; close F-1; open the PR."
+    "stopped_at": "PR opened from feat/tui; developer approved the look.",
+    "next_step": "Merge the PR, mark T-9 completed, rebuild bin/hopback.exe from main."
   },
   "recommended_next": {
     "task_id": "T-9",
-    "reason": "Finish: real-terminal check, then PR and merge."
+    "reason": "Merge the open PR."
   },
   "alternatives": [
     {

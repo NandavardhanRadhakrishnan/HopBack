@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "items": [
+    {
+      "id": "F-1",
+      "type": "request",
+      "text": "yea functional but not beautiful, why not add tables and stuff for backlog some logos and colors maybe using nerd fonts or something",
+      "about": [
+        "T-9"
+      ],
+      "status": "accepted",
+      "note": "Restyled per D-7 (tables, Nerd icons, wordmark, trail-marker palette); developer: 'looks dope'.",
+      "created_at": "2026-11-28T09:41:12.7595965Z",
+      "updated_at": "2026-11-28T10:33:09.6205938Z",
+      "source_session": "20261128T091624Z-743e26",
+      "recorded_by": "claude-code"
+    },
+    {
+      "id": "F-2",
+      "type": "request",
+      "text": "yea looks dope, just one issue the big text hopback logo can we improve on that, maybe switch to claude design for that aspect",
+      "about": [
+        "T-9"
+      ],
+      "status": "converted",
+      "converted_to": [
+        "T-14"
+      ],
+      "created_at": "2026-11-28T10:31:25.0524909Z",
+      "updated_at": "2026-11-28T10:33:09.6205938Z",
+      "source_session": "20261128T091624Z-743e26",
+      "recorded_by": "claude-code"
+    }
+  ]
+}
