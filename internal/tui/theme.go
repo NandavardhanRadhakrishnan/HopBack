@@ -158,11 +158,11 @@ func (m *Model) priorityLabel(p string) string {
 func (m *Model) kindLabel(t string) string { return m.labelled(typeGlyph[t], t, nil) }
 
 // wordmark is the picker's lowercase "hopback" in half-block letters, with a
-// dotted hop line running from the k back to the h (designed in Claude
+// heavy dashed hop line running from the k back to the h (designed in Claude
 // Design, T-14). Every glyph is one cell; each row is wordmarkWidth cells,
 // trailing spaces included.
 var wordmark = [4]string{
-	"╭┄┄┄┄┄┄┄┄<┄┄┄┄┄┄┄┄<┄┄┄┄┄┄┄┄<┄┄┄┄┄┄┄┄╮    ",
+	"┏┅┅┅┅┅┅┅┅<┅┅┅┅┅┅┅┅<┅┅┅┅┅┅┅┅<┅┅┅┅┅┅┅┅┓    ",
 	"█                 █                 █    ",
 	"█▀▀▀▄ ▄▀▀▀▄ █▀▀▀▄ █▀▀▀▄ ▄▀▀▀█ ▄▀▀▀▀ █▄▄▀ ",
 	"█   █ ▀▄▄▄▀ █▀▀▀  █▄▄▄▀ ▀▄▄▄█ ▀▄▄▄▄ █  ▀▄",

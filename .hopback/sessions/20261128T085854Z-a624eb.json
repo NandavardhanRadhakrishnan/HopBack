@@ -7,13 +7,10 @@
   "native_session_id": "89ce7d55-a42c-45c5-9622-9827cbc1c234",
   "name": "hopback build: T-11 Feedback and questions as first-class re",
   "objective_task_id": "T-11",
-  "status": "active",
+  "status": "parked",
   "launched": true,
   "started_at": "2026-11-28T08:58:54.8662789Z",
-  "checkpoints": [
-    {
-      "at": "2026-11-28T09:06:44.5619154Z",
-      "file": "sessions/20261128T085854Z-a624eb.checkpoint-1.md"
-    }
-  ]
+  "ended_at": "2026-11-28T09:13:27.9879984Z",
+  "parked_at": "2026-11-28T09:13:09.5638514Z",
+  "handoff": "sessions/20261128T085854Z-a624eb.md"
 }
