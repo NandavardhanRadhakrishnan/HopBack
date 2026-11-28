@@ -6,37 +6,49 @@ import (
 	"time"
 
 	"github.com/charmbracelet/lipgloss"
+	"github.com/charmbracelet/x/ansi"
 
+	"github.com/NandavardhanRadhakrishnan/HopBack/internal/brief"
 	"github.com/NandavardhanRadhakrishnan/HopBack/internal/model"
 )
 
-var (
-	stTitle = lipgloss.NewStyle().Bold(true)
-	stTabOn = lipgloss.NewStyle().Bold(true).Underline(true)
-	stFaint = lipgloss.NewStyle().Faint(true)
-	stSel   = lipgloss.NewStyle().Bold(true)
-	stGrab  = lipgloss.NewStyle().Reverse(true)
-	stErr   = lipgloss.NewStyle().Foreground(lipgloss.Color("1"))
-)
-
-// bodyHeight is the number of lines between the tab bar and the status line.
+// bodyHeight is the number of lines between the header and the status line.
 func (m *Model) bodyHeight() int { return max(m.height-5, 3) }
 
-// briefHeight leaves room under the brief for the action menu.
+// briefHeight leaves room under the brief for the rule and the action menu.
 func (m *Model) briefHeight() int { return max(m.bodyHeight()-1-len(m.view.Actions), 2) }
 
 func runeLen(s string) int { return len([]rune(s)) }
 
-// cut shortens s to w runes.
+// cut shortens plain text s to w runes.
 func cut(s string, w int) string {
 	r := []rune(s)
 	if w <= 0 || len(r) <= w {
 		return s
 	}
-	if w <= 3 {
+	if w <= 1 {
 		return string(r[:w])
 	}
-	return string(r[:w-3]) + "..."
+	return string(r[:w-1]) + "…"
+}
+
+// fit truncates or pads a styled string to exactly w cells.
+func fit(s string, w int) string {
+	if w <= 0 {
+		return ""
+	}
+	if ansi.StringWidth(s) > w {
+		s = ansi.Truncate(s, w, "…")
+	}
+	return s + strings.Repeat(" ", max(w-ansi.StringWidth(s), 0))
+}
+
+// clip truncates a styled line to w cells.
+func clip(s string, w int) string {
+	if ansi.StringWidth(s) > w {
+		return ansi.Truncate(s, w, "…")
+	}
+	return s
 }
 
 // wrap word-wraps text to width w. Lines that fit are kept as they are.
@@ -98,29 +110,6 @@ func follow(off *int, cur, h int) {
 	}
 }
 
-func (m *Model) View() string {
-	var b strings.Builder
-	if m.screen == scrPicker {
-		m.viewPicker(&b)
-	} else {
-		m.viewProject(&b)
-	}
-	return b.String()
-}
-
-func (m *Model) footer(b *strings.Builder, help string) { m.footerWith(b, m.status, help) }
-
-func (m *Model) footerWith(b *strings.Builder, status, help string) {
-	switch {
-	case status != "" && m.statusErr:
-		b.WriteString(stErr.Render(cut(status, m.width)))
-	case status != "":
-		b.WriteString(cut(status, m.width))
-	}
-	b.WriteString("\n")
-	b.WriteString(stFaint.Render(cut(help, m.width)))
-}
-
 func pad(lines []string, h int) []string {
 	for len(lines) < h {
 		lines = append(lines, "")
@@ -128,98 +117,289 @@ func pad(lines []string, h int) []string {
 	return lines
 }
 
-func (m *Model) viewPicker(b *strings.Builder) {
-	b.WriteString(stTitle.Render("hopback · projects") + "\n\n")
-	h := max(m.height-4, 3)
-	rows := m.visibleRows()
+func (m *Model) rule() string { return stLine.Render(strings.Repeat("─", max(m.width, 1))) }
+
+func (m *Model) View() string {
 	var lines []string
-	switch {
-	case len(m.rows) == 0:
-		lines = []string{"No projects yet. Run `hopback init` in a repo."}
-	case len(rows) == 0:
-		lines = []string{"No project matches the filter."}
-	default:
-		nameW := 0
-		for _, r := range rows {
-			nameW = max(nameW, runeLen(r.Name))
-		}
-		nameW = min(nameW, 30)
-		follow(&m.off[0], m.pickCur, h)
-		for i, r := range rows {
-			var detail string
-			switch {
-			case r.Missing:
-				detail = "(missing)"
-			case r.Err != "":
-				detail = "(error: " + r.Err + ")"
-			default:
-				counts := fmt.Sprintf("%d open", r.Open)
-				if r.Review > 0 {
-					counts += fmt.Sprintf(", %d to review", r.Review)
-				}
-				detail = fmt.Sprintf("%-8s %-20s %-12s %s", r.Status, counts, r.LastWorked, r.Headline)
-			}
-			line := cut(fmt.Sprintf("%-*s  %s", nameW, cut(r.Name, nameW), detail), m.width-2)
-			if i == m.pickCur {
-				line = stSel.Render("> " + line)
-			} else {
-				line = "  " + line
-			}
-			lines = append(lines, line)
-		}
-		end := min(m.off[0]+h, len(lines))
-		lines = lines[m.off[0]:end]
+	if m.screen == scrPicker {
+		lines = m.viewPicker()
+	} else {
+		lines = m.viewProject()
 	}
-	b.WriteString(strings.Join(pad(lines, h), "\n") + "\n")
-	help, status := "↑↓ select · enter open · / filter · ctrl+r reload · q quit", m.status
-	if m.filtering {
-		help, status = "type to filter · enter done · esc clear", "Filter: "+m.filter+"_"
-	} else if m.filter != "" && status == "" {
-		status = "Filter: " + m.filter + "   (esc clears)"
+	for i := range lines {
+		lines[i] = clip(lines[i], m.width)
 	}
-	m.footerWith(b, status, help)
+	return strings.Join(lines, "\n")
 }
 
-func (m *Model) viewProject(b *strings.Builder) {
-	b.WriteString(stTitle.Render(cut("hopback · "+m.view.Name, m.width)) + "\n")
-	var tabs []string
-	for t := tab(0); t < numTabs; t++ {
-		name := fmt.Sprintf("%d %s", t+1, tabNames[t])
-		if n := m.openCount(t); n > 0 {
-			name += fmt.Sprintf(" (%d)", n)
-		}
-		if t == m.tab {
-			tabs = append(tabs, stTabOn.Render(name))
-		} else {
-			tabs = append(tabs, stFaint.Render(name))
-		}
-	}
-	b.WriteString(strings.Join(tabs, "   ") + "\n\n")
+// ---- footer ----
 
-	h := m.bodyHeight()
-	var lines []string
-	var help string
+type hint struct{ key, does string }
+
+func (m *Model) footer(status string, isErr bool, hints []hint) []string {
+	var st string
 	switch {
-	case m.choice != nil:
-		lines, help = m.viewChoice(), "↑↓ choose · enter set · esc cancel"
-	case m.detail:
-		lines = window(wrap(m.detailText(), m.width), &m.detailOff, h)
-		help = "↑↓ scroll · esc back · q quit"
-	case m.tab == tabBrief:
-		lines = m.viewBrief()
-		help = "↑↓ choose · enter start · j/k pgup/pgdn scroll · tab views · esc projects · q quit"
+	case status != "" && isErr:
+		st = stErr.Render(gError.in(m.icons) + " " + status)
+	case status != "" && m.moving && m.grab != nil:
+		st = stGrab.Render(gGrab.in(m.icons)) + " " + status
+	case status != "":
+		st = stAccent.Render(gOK.in(m.icons)) + " " + status
+	}
+	var parts []string
+	for _, h := range hints {
+		parts = append(parts, stAccent.Render(h.key)+" "+stMuted.Render(h.does))
+	}
+	return []string{" " + st, " " + strings.Join(parts, "  ")}
+}
+
+// ---- picker ----
+
+func (m *Model) viewPicker() []string {
+	var lines []string
+	big := m.height >= 16 && m.width >= 40
+	if big {
+		lines = append(lines, "")
+		for _, l := range renderWordmark() {
+			lines = append(lines, "  "+l)
+		}
+		lines = append(lines, "  "+stMuted.Render("pick up where you left off"), "")
+	} else {
+		lines = append(lines, m.headerBar("projects", ""), "")
+	}
+	h := max(m.height-len(lines)-2, 3)
+	rows := m.visibleRows()
+	switch {
+	case len(m.rows) == 0:
+		lines = append(lines, "  No projects yet. Run "+stAccent.Render("hopback init")+" in a repo to add one.")
+	case len(rows) == 0:
+		lines = append(lines, "  No project matches "+stBold.Render(m.filter)+". Press esc to clear the filter.")
 	default:
-		lines = m.viewList(h)
-		help = "↑↓ move · enter details · a show all · tab views · esc projects · q quit"
-		if m.tab == tabBacklog {
-			help = "↑↓ move · enter details · s status · p priority · space move task · a show all · tab views · esc projects · q quit"
-			if m.grab != nil {
-				help = "↑↓ move task · enter drop · esc cancel"
+		cols := []col{
+			{title: "Project", width: 18},
+			{title: "Status", width: 10},
+			{title: "Open", width: 5, right: true},
+			{title: "Review", width: 7, right: true, drop: 2, hideEmpty: true},
+			{title: "Last worked", width: 12, drop: 3},
+			{title: "Bottom line", flex: true, min: 16, drop: 1},
+		}
+		var cells [][]string
+		for _, r := range rows {
+			name := stBold.Render(gProject.in(m.icons) + " " + r.Name)
+			switch {
+			case r.Missing:
+				cells = append(cells, []string{stMuted.Render(gMissing.in(m.icons) + " " + r.Name), stMuted.Render("missing"), "", "", "", stMuted.Render("The project's folder is gone.")})
+				continue
+			case r.Err != "":
+				cells = append(cells, []string{name, stErr.Render("error"), "", "", "", stErr.Render(r.Err)})
+				continue
+			}
+			review := ""
+			if r.Review > 0 {
+				review = stReview.Render(fmt.Sprintf("%s %d", gReview.in(m.icons), r.Review))
+			}
+			cells = append(cells, []string{name, m.statusLabel(orDash(r.Status)), fmt.Sprint(r.Open), review,
+				stMuted.Render(r.LastWorked), stMuted.Render(r.Headline)})
+		}
+		lines = append(lines, m.table(cols, cells, m.pickCur, false, &m.off[0], h)...)
+	}
+	lines = pad(lines, m.height-2)
+	status, isErr := m.status, m.statusErr
+	hints := []hint{{"↑↓", "select"}, {"enter", "open"}, {"/", "filter"}, {"ctrl+r", "reload"}, {"q", "quit"}}
+	if m.filtering {
+		status, isErr = "Filter: "+m.filter+"▏", false
+		hints = []hint{{"type", "to filter"}, {"enter", "done"}, {"esc", "clear"}}
+	} else if m.filter != "" && status == "" {
+		status = "Filter: " + m.filter
+	}
+	return append(lines, m.footer(status, isErr, hints)...)
+}
+
+// ---- table ----
+
+// col is a table column. A flex column takes the space left; columns with
+// a drop rank are hidden, highest rank first, when the flex column would
+// be narrower than its min.
+type col struct {
+	title string
+	width int
+	flex  bool
+	min   int
+	right bool
+	drop  int
+	// hideEmpty hides the column when no row has anything in it.
+	hideEmpty bool
+}
+
+// table renders a header, a rule and the visible rows of a scrolling table.
+// Cells may be styled. cur is the selected row; grabbed marks it as moving.
+func (m *Model) table(cols []col, rows [][]string, cur int, grabbed bool, off *int, h int) []string {
+	const gutter, gap = 2, 2
+	visible := make([]bool, len(cols))
+	for i, c := range cols {
+		visible[i] = true
+		if c.hideEmpty {
+			visible[i] = false
+			for _, r := range rows {
+				if i < len(r) && r[i] != "" {
+					visible[i] = true
+					break
+				}
 			}
 		}
 	}
-	b.WriteString(strings.Join(pad(lines, h), "\n") + "\n")
-	m.footer(b, help)
+	flexW := func() int {
+		used, n := gutter, 0
+		for i, c := range cols {
+			if visible[i] {
+				n++
+				if !c.flex {
+					used += c.width
+				}
+			}
+		}
+		used += gap * max(n-1, 0)
+		return m.width - used - 1
+	}
+	for flexW() < flexMin(cols) {
+		worst := -1
+		for i, c := range cols {
+			if visible[i] && c.drop > 0 && (worst < 0 || c.drop > cols[worst].drop) {
+				worst = i
+			}
+		}
+		if worst < 0 {
+			break
+		}
+		visible[worst] = false
+	}
+	fw := max(flexW(), 4)
+	width := func(c col) int {
+		if c.flex {
+			return fw
+		}
+		return c.width
+	}
+	line := func(cells []string) string {
+		var parts []string
+		for i, c := range cols {
+			if !visible[i] {
+				continue
+			}
+			s := ""
+			if i < len(cells) {
+				s = cells[i]
+			}
+			if c.right {
+				s = strings.Repeat(" ", max(width(c)-ansi.StringWidth(s), 0)) + s
+			}
+			parts = append(parts, fit(s, width(c)))
+		}
+		return strings.Join(parts, strings.Repeat(" ", gap))
+	}
+	var titles []string
+	for _, c := range cols {
+		titles = append(titles, stHead.Render(c.title))
+	}
+	out := []string{strings.Repeat(" ", gutter) + line(titles),
+		strings.Repeat(" ", gutter) + stLine.Render(strings.Repeat("─", max(m.width-gutter-1, 1)))}
+	h = max(h-2, 1)
+	follow(off, cur, h)
+	for i := *off; i < min(*off+h, len(rows)); i++ {
+		g := "  "
+		if i == cur {
+			if grabbed {
+				g = stGrab.Render(gGrab.in(m.icons)) + " "
+			} else {
+				g = stAccent.Render(gCursor.in(m.icons)) + " "
+			}
+		}
+		out = append(out, g+line(rows[i]))
+	}
+	return out
+}
+
+func flexMin(cols []col) int {
+	for _, c := range cols {
+		if c.flex {
+			return c.min
+		}
+	}
+	return 0
+}
+
+// ---- project ----
+
+// headerBar is the one-line header: mark, title, and an optional right part.
+func (m *Model) headerBar(title, right string) string {
+	left := stAccent.Render(gMark.in(m.icons)+" hopback") + " " + stLine.Render(gSep.in(m.icons)) + " " + stBold.Render(title)
+	if right == "" {
+		return " " + left
+	}
+	space := max(m.width-ansi.StringWidth(left)-ansi.StringWidth(right)-3, 1)
+	return " " + left + strings.Repeat(" ", space) + right
+}
+
+func (m *Model) viewProject() []string {
+	right := ""
+	if ps := string(m.view.Snapshot.State.ProjectStatus); ps != "" {
+		right = m.statusLabel(ps)
+	}
+	lines := []string{m.headerBar(m.view.Name, right), m.tabBar(), m.rule()}
+
+	h := m.bodyHeight()
+	var body []string
+	var hints []hint
+	nav := []hint{{"tab", "views"}, {"esc", "projects"}, {"q", "quit"}}
+	if m.width < 120 {
+		nav = []hint{{"tab", "views"}, {"esc", "back"}, {"q", "quit"}}
+	}
+	switch {
+	case m.choice != nil:
+		body, hints = m.viewChoice(), []hint{{"↑↓", "choose"}, {"enter", "set"}, {"esc", "cancel"}}
+	case m.detail:
+		body = window(m.detailLines(), &m.detailOff, h)
+		hints = []hint{{"↑↓", "scroll"}, {"esc", "back"}, {"q", "quit"}}
+	case m.tab == tabBrief:
+		body = m.viewBrief()
+		hints = append([]hint{{"↑↓", "choose"}, {"enter", "start"}, {"j k", "scroll"}}, nav...)
+	default:
+		body = m.viewList(h)
+		hints = append([]hint{{"↑↓", "move"}, {"enter", "details"}, {"a", "show all"}}, nav...)
+		if m.tab == tabBacklog {
+			hints = append([]hint{{"↑↓", "move"}, {"enter", "open"}, {"s", "status"}, {"p", "priority"}, {"space", "reorder"}, {"a", "all"}}, nav...)
+			if m.grab != nil {
+				hints = []hint{{"↑↓", "move task"}, {"enter", "drop"}, {"esc", "cancel"}}
+			}
+		}
+	}
+	lines = append(lines, pad(body, h)...)
+	return append(lines, m.footer(m.status, m.statusErr, hints)...)
+}
+
+func (m *Model) tabBar() string {
+	icons := [numTabs]glyph{gTabBrief, gTabTasks, gTabDecide, gTabFeed}
+	var parts []string
+	for t := tab(0); t < numTabs; t++ {
+		name := tabNames[t]
+		if ic := icons[t].in(m.icons); ic != "" {
+			name = ic + " " + name
+		}
+		count := ""
+		if n := m.openCount(t); n > 0 {
+			c := stMuted
+			if t == tabDecisions || t == tabFeedback {
+				c = lipgloss.NewStyle().Foreground(cOchre)
+			}
+			count = " " + c.Render(fmt.Sprint(n))
+		}
+		if t == m.tab {
+			parts = append(parts, stAccent.Underline(true).Render(name)+count)
+		} else {
+			parts = append(parts, stMuted.Render(name)+count)
+		}
+	}
+	return "  " + strings.Join(parts, "    ")
 }
 
 // openCount is the number shown on a tab: open items on that list.
@@ -248,159 +428,253 @@ func (m *Model) openCount(t tab) int {
 	return n
 }
 
+// isHeading reports whether a brief line is a section heading (an unindented
+// line in capitals, as brief.Render writes them).
+// A heading may end in a lowercase note in brackets: "LAST CHECKPOINT (...)".
+func isHeading(line string) bool {
+	head, _, _ := strings.Cut(line, " (")
+	return head != "" && head[0] != ' ' && strings.ToUpper(head) == head && strings.ContainsAny(head, "ABCDEFGHIJKLMNOPQRSTUVWXYZ")
+}
+
 func (m *Model) viewBrief() []string {
 	bh := m.briefHeight()
-	lines := pad(window(wrap(m.view.Brief, m.width), &m.briefOff, bh), bh)
-	lines = append(lines, "")
+	all := wrap(m.view.Brief, m.width-2)
+	for i, l := range all {
+		switch {
+		case i == 0 && strings.HasPrefix(l, "! "):
+			l = stReview.Render(gReview.in(m.icons) + " " + strings.TrimPrefix(l, "! "))
+		case i <= 1 && strings.Contains(l, " · status brief"):
+			l = stMuted.Render(l)
+		case isHeading(l):
+			l = stAccent.Render(l)
+		}
+		all[i] = " " + l
+	}
+	lines := pad(window(all, &m.briefOff, bh), bh)
+	if len(all) > bh {
+		more := fmt.Sprintf(" %d–%d of %d ", m.briefOff+1, min(m.briefOff+bh, len(all)), len(all))
+		lines = append(lines, stLine.Render(strings.Repeat("─", max(m.width-runeLen(more)-1, 1)))+stMuted.Render(more))
+	} else {
+		lines = append(lines, m.rule())
+	}
+	icons := map[string]glyph{"build": gBuild, "reopen": gReopen, "concierge": gConcierge}
 	for i, a := range m.view.Actions {
+		label := a.Label
+		if ic := icons[a.Kind].in(m.icons); ic != "" {
+			label = ic + "  " + label
+		}
 		if i == m.actCur {
-			lines = append(lines, stSel.Render("> "+cut(a, m.width-2)))
+			lines = append(lines, stAccent.Render(gCursor.in(m.icons)+" "+label))
 		} else {
-			lines = append(lines, "  "+cut(a, m.width-2))
+			lines = append(lines, "  "+label)
 		}
 	}
 	return lines
 }
 
+// muted styles s, keeping an empty string empty.
+func muted(s string) string {
+	if s == "" {
+		return ""
+	}
+	return stMuted.Render(s)
+}
+
+func ago(t time.Time) string { return brief.Ago(time.Now(), t) }
+
 func (m *Model) viewList(h int) []string {
 	t := m.tab
-	var rows []string
+	var cols []col
+	var rows [][]string
 	switch t {
 	case tabBacklog:
-		for _, x := range m.tasks() {
-			row := fmt.Sprintf("%-5s %-11s %-6s %s", x.ID, x.Status, x.Priority, x.Title)
-			if x.NeedsReview != nil {
-				row += "  [review]"
+		cols = []col{
+			{title: "ID", width: 5},
+			{title: "Status", width: 13},
+			{title: "Priority", width: 8},
+			{title: "Type", width: 13, drop: 2},
+			{title: "Title", flex: true, min: 20},
+			{title: "Depends on", width: 10, drop: 3, hideEmpty: true},
+			{title: "Updated", width: 11, drop: 4},
+			{title: "", width: 1, drop: 1, hideEmpty: true},
+		}
+		for i, x := range m.tasks() {
+			title := x.Title
+			switch {
+			case i == m.cur[t] && m.grab != nil:
+				title = stGrab.Render(title)
+			case i == m.cur[t]:
+				title = stBold.Render(title)
+			case !x.IsOpen():
+				title = stMuted.Render(title)
 			}
-			rows = append(rows, row)
+			flag := ""
+			if x.NeedsReview != nil {
+				flag = stReview.Render(gReview.in(m.icons))
+			}
+			rows = append(rows, []string{stMuted.Render(x.ID), m.statusLabel(string(x.Status)), m.priorityLabel(string(x.Priority)),
+				m.kindLabel(string(x.Type)), title, muted(strings.Join(x.DependsOn, ",")), stMuted.Render(ago(x.UpdatedAt)), flag})
 		}
 	case tabDecisions:
-		for _, x := range m.decisions() {
-			rows = append(rows, fmt.Sprintf("%-5s %-10s %s", x.ID, x.Status, x.Title))
+		cols = []col{
+			{title: "ID", width: 5},
+			{title: "Status", width: 12},
+			{title: "Decision", flex: true, min: 20},
+			{title: "Recorded", width: 11, drop: 1},
+		}
+		for i, x := range m.decisions() {
+			title := x.Title
+			if i == m.cur[t] {
+				title = stBold.Render(title)
+			}
+			rows = append(rows, []string{stMuted.Render(x.ID), m.statusLabel(string(x.Status)), title, stMuted.Render(ago(x.CreatedAt))})
 		}
 	case tabFeedback:
-		for _, x := range m.feedback() {
+		cols = []col{
+			{title: "ID", width: 5},
+			{title: "Type", width: 10},
+			{title: "Status", width: 12},
+			{title: "In their words", flex: true, min: 20},
+			{title: "About", width: 10, drop: 2, hideEmpty: true},
+			{title: "Recorded", width: 11, drop: 1},
+		}
+		for i, x := range m.feedback() {
 			text, _, _ := strings.Cut(x.Text, "\n")
-			rows = append(rows, fmt.Sprintf("%-5s %-8s %-9s %s", x.ID, x.Type, x.Status, text))
+			if i == m.cur[t] {
+				text = stBold.Render(text)
+			}
+			rows = append(rows, []string{stMuted.Render(x.ID), m.kindLabel(string(x.Type)), m.statusLabel(string(x.Status)), text,
+				muted(strings.Join(x.About, ",")), stMuted.Render(ago(x.CreatedAt))})
 		}
 	}
 	if len(rows) == 0 {
 		what := map[tab]string{tabBacklog: "tasks", tabDecisions: "decisions", tabFeedback: "feedback"}[t]
 		if m.showAll[t] {
-			return []string{"No " + what + " yet."}
+			return []string{"", "  No " + what + " yet."}
 		}
-		return []string{"No open " + what + ". Press a to show all."}
+		return []string{"", "  No open " + what + ". Press " + stAccent.Render("a") + " to show closed ones too."}
 	}
-	follow(&m.off[t], m.cur[t], h)
-	var out []string
-	for i := m.off[t]; i < min(m.off[t]+h, len(rows)); i++ {
-		row := cut(rows[i], m.width-2)
-		switch {
-		case i == m.cur[t] && m.grab != nil:
-			out = append(out, stGrab.Render("= "+row))
-		case i == m.cur[t]:
-			out = append(out, stSel.Render("> "+row))
-		default:
-			out = append(out, "  "+row)
-		}
-	}
-	return out
+	return m.table(cols, rows, m.cur[t], m.grab != nil, &m.off[t], h)
 }
 
 func (m *Model) viewChoice() []string {
 	c := m.choice
-	t := m.taskByID(c.taskID)
 	title := c.taskID
-	if t != nil {
-		title += " " + t.Title
+	if t := m.taskByID(c.taskID); t != nil {
+		title += "  " + t.Title
 	}
-	lines := []string{cut(fmt.Sprintf("Set %s of %s:", c.field, title), m.width), ""}
+	var opts []string
 	for i, o := range c.options {
+		label := m.priorityLabel(o)
+		if c.field == "status" {
+			label = m.statusLabel(o)
+		}
 		if i == c.cur {
-			lines = append(lines, stSel.Render("> "+o))
+			opts = append(opts, stAccent.Render(gCursor.in(m.icons))+" "+label)
 		} else {
-			lines = append(lines, "  "+o)
+			opts = append(opts, "  "+label)
 		}
 	}
-	return lines
+	box := lipgloss.NewStyle().Border(lipgloss.RoundedBorder()).BorderForeground(cMoss).Padding(0, 2).
+		Render(stBold.Render("Set "+c.field) + "\n" + stMuted.Render(cut(title, max(m.width-12, 10))) + "\n\n" + strings.Join(opts, "\n"))
+	out := []string{""}
+	for _, l := range strings.Split(box, "\n") {
+		out = append(out, "  "+l)
+	}
+	return out
 }
 
 func day(t time.Time) string { return t.Local().Format("2006-01-02") }
 
-func (m *Model) detailText() string {
-	var b strings.Builder
-	line := func(format string, a ...any) { fmt.Fprintf(&b, format+"\n", a...) }
-	block := func(label, text string) {
-		if strings.TrimSpace(text) != "" {
-			line("\n%s\n%s", label, text)
+// detailLines is the detail page for the selected row, styled and wrapped.
+func (m *Model) detailLines() []string {
+	w := m.width - 4
+	out := []string{""}
+	add := func(lines ...string) {
+		for _, l := range lines {
+			out = append(out, "  "+l)
 		}
+	}
+	block := func(label, text string, st lipgloss.Style) {
+		if strings.TrimSpace(text) == "" {
+			return
+		}
+		add("", st.Render(label))
+		add(wrap(text, w)...)
+	}
+	meta := func(parts ...string) {
+		var kept []string
+		for _, p := range parts {
+			if p != "" {
+				kept = append(kept, p)
+			}
+		}
+		add(strings.Join(kept, "   "))
 	}
 	switch m.tab {
 	case tabBacklog:
 		ts := m.tasks()
 		if m.cur[tabBacklog] >= len(ts) {
-			return ""
+			return nil
 		}
 		t := ts[m.cur[tabBacklog]]
-		line("%s  %s", t.ID, t.Title)
-		line("%s · %s priority · %s · rank %d", t.Type, t.Priority, t.Status, t.Rank)
+		add(stMuted.Render(t.ID)+"  "+stBold.Render(t.Title), "")
+		meta(m.statusLabel(string(t.Status)), m.priorityLabel(string(t.Priority)), m.kindLabel(string(t.Type)), stMuted.Render(fmt.Sprintf("rank %d", t.Rank)))
 		if len(t.DependsOn) > 0 {
-			line("Depends on: %s", strings.Join(t.DependsOn, ", "))
+			add(stMuted.Render("Depends on ") + strings.Join(t.DependsOn, ", "))
 		}
-		line("Origin: %s · recorded by %s", t.Origin, orDash(t.RecordedBy))
-		dates := "Created " + day(t.CreatedAt) + " · updated " + day(t.UpdatedAt)
+		dates := "Created " + day(t.CreatedAt) + ", updated " + day(t.UpdatedAt)
 		if t.CompletedAt != nil {
-			dates += " · completed " + day(*t.CompletedAt)
+			dates += ", completed " + day(*t.CompletedAt)
 		}
-		line("%s", dates)
+		add(stMuted.Render(dates + "; " + string(t.Origin) + ", recorded by " + orDash(t.RecordedBy)))
 		if t.NeedsReview != nil {
-			block("NEEDS REVIEW", t.NeedsReview.Reason)
+			block(gReview.in(m.icons)+" Needs review", t.NeedsReview.Reason, stReview)
 		}
-		block("DESCRIPTION", t.Description)
+		block("Description", t.Description, stAccent)
 	case tabDecisions:
 		ds := m.decisions()
 		if m.cur[tabDecisions] >= len(ds) {
-			return ""
+			return nil
 		}
 		d := ds[m.cur[tabDecisions]]
-		line("%s  %s", d.ID, d.Title)
-		dates := string(d.Status) + " · created " + day(d.CreatedAt)
+		add(stMuted.Render(d.ID)+"  "+stBold.Render(d.Title), "")
+		dates := "Recorded " + day(d.CreatedAt)
 		if d.DecidedAt != nil {
-			dates += " · decided " + day(*d.DecidedAt)
+			dates += ", decided " + day(*d.DecidedAt)
 		}
-		line("%s", dates)
+		meta(m.statusLabel(string(d.Status)), stMuted.Render(dates))
 		if d.Supersedes != "" {
-			line("Supersedes %s", d.Supersedes)
+			add(stMuted.Render("Supersedes ") + d.Supersedes)
 		}
-		block("CONTEXT", d.Context)
+		block("Context", d.Context, stAccent)
 		if len(d.Options) > 0 {
-			var opts []string
+			add("", stAccent.Render("Options"))
 			for _, o := range d.Options {
-				opts = append(opts, "  - "+o.Name+optSuffix(o))
+				add(wrap("• "+o.Name+optSuffix(o), w)...)
 			}
-			block("OPTIONS", strings.Join(opts, "\n"))
 		}
-		block("DECISION", d.Decision)
-		block("RATIONALE", d.Rationale)
+		block("Decision", d.Decision, stAccent)
+		block("Rationale", d.Rationale, stAccent)
 	case tabFeedback:
 		fs := m.feedback()
 		if m.cur[tabFeedback] >= len(fs) {
-			return ""
+			return nil
 		}
 		f := fs[m.cur[tabFeedback]]
-		line("%s  %s · %s", f.ID, f.Type, f.Status)
-		line("Recorded %s · updated %s", day(f.CreatedAt), day(f.UpdatedAt))
+		add(stMuted.Render(f.ID)+"  "+m.kindLabel(string(f.Type)), "")
+		meta(m.statusLabel(string(f.Status)), stMuted.Render("Recorded "+day(f.CreatedAt)+", updated "+day(f.UpdatedAt)))
 		if len(f.About) > 0 {
-			line("About: %s", strings.Join(f.About, ", "))
+			add(stMuted.Render("About ") + strings.Join(f.About, ", "))
 		}
 		if len(f.ConvertedTo) > 0 {
-			line("Became: %s", strings.Join(f.ConvertedTo, ", "))
+			add(stMuted.Render("Became ") + strings.Join(f.ConvertedTo, ", "))
 		}
-		block("IN THEIR WORDS", f.Text)
-		block("ANSWER", f.Answer)
-		block("NOTE", f.Note)
+		block("In their words", f.Text, stAccent)
+		block("Answer", f.Answer, stAccent)
+		block("Note", f.Note, stAccent)
 	}
-	return b.String()
+	return out
 }
 
 func optSuffix(o model.Option) string {

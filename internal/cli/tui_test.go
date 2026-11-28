@@ -17,8 +17,8 @@ func TestTUISource_LoadMatchesPlainMenu(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if v.Name != "Docslet" || len(v.Actions) != 2 || !strings.HasPrefix(v.Actions[0], "Continue building: T-1") ||
-		v.Actions[1] != "Talk to the concierge" || v.Default != 0 {
+	if v.Name != "Docslet" || len(v.Actions) != 2 || !strings.HasPrefix(v.Actions[0].Label, "Continue building: T-1") ||
+		v.Actions[0].Kind != "build" || v.Actions[1] != (tui.Action{Label: "Talk to the concierge", Kind: "concierge"}) || v.Default != 0 {
 		t.Fatalf("view = %+v", v)
 	}
 	if !strings.Contains(v.Brief, "Auth is half done.") || len(v.Snapshot.Backlog.Items) != 1 {
@@ -63,7 +63,7 @@ func TestTUISource_ApplyIsAttributedToHuman(t *testing.T) {
 	}
 }
 
-func stubTUI(t *testing.T, fn func(src tui.Source, inProject bool) (tui.Result, error)) {
+func stubTUI(t *testing.T, fn func(src tui.Source, inProject bool, icons tui.IconSet) (tui.Result, error)) {
 	t.Helper()
 	orig := runTUIProgram
 	runTUIProgram = fn
@@ -74,7 +74,7 @@ func TestRunTUI_ChosenActionLaunches(t *testing.T) {
 	app, f, _ := newApp(t, nil)
 	f.Scenarios = []string{"park"}
 	seedMidFeature(t, app)
-	stubTUI(t, func(src tui.Source, inProject bool) (tui.Result, error) {
+	stubTUI(t, func(src tui.Source, inProject bool, _ tui.IconSet) (tui.Result, error) {
 		if !inProject {
 			t.Error("started inside the project")
 		}
@@ -99,7 +99,7 @@ func TestRunTUI_ChosenActionLaunches(t *testing.T) {
 
 func TestRunTUI_QuitLaunchesNothing(t *testing.T) {
 	app, f, _ := newApp(t, nil)
-	stubTUI(t, func(tui.Source, bool) (tui.Result, error) { return tui.Result{Action: -1}, nil })
+	stubTUI(t, func(tui.Source, bool, tui.IconSet) (tui.Result, error) { return tui.Result{Action: -1}, nil })
 	if err := app.runTUI(true); err != nil {
 		t.Fatal(err)
 	}

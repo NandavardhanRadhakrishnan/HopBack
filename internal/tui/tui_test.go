@@ -38,7 +38,7 @@ func (s *storeSource) Load(key string) (ProjectView, error) {
 		return ProjectView{}, err
 	}
 	return ProjectView{ID: "p1", Name: "alpha", Brief: "alpha · status brief\n\nBOTTOM LINE\n  All good.",
-		Snapshot: snap, Actions: []string{"Start building", "Talk to the concierge"}, Default: 1}, nil
+		Snapshot: snap, Actions: []Action{{Label: "Start building", Kind: "build"}, {Label: "Talk to the concierge", Kind: "concierge"}}, Default: 1}, nil
 }
 
 func (s *storeSource) Apply(key string, ops ...store.Op) error {
@@ -142,11 +142,11 @@ func task(t *testing.T, st *store.Store, id string) model.Task {
 
 func TestPicker_FilterAndOpen(t *testing.T) {
 	src := newSource(t)
-	m, err := New(src, false)
+	m, err := New(src, false, Options{})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if v := m.View(); !strings.Contains(v, "alpha") || !strings.Contains(v, "(missing)") {
+	if v := m.View(); !strings.Contains(v, "alpha") || !strings.Contains(v, "missing") {
 		t.Fatalf("picker view:\n%s", v)
 	}
 	press(m, "/", "g", "a")
@@ -175,14 +175,14 @@ func TestPicker_FilterAndOpen(t *testing.T) {
 }
 
 func TestBrief_ChooseAction(t *testing.T) {
-	m, err := New(newSource(t), true)
+	m, err := New(newSource(t), true, Options{})
 	if err != nil {
 		t.Fatal(err)
 	}
 	if m.actCur != 1 {
 		t.Fatalf("cursor should start on the default action, got %d", m.actCur)
 	}
-	if v := m.View(); !strings.Contains(v, "All good.") || !strings.Contains(v, "> Talk to the concierge") {
+	if v := m.View(); !strings.Contains(v, "All good.") || !strings.Contains(v, "▌   Talk to the concierge") {
 		t.Fatalf("brief view:\n%s", v)
 	}
 	if !press(m, "up", "enter") {
@@ -195,7 +195,7 @@ func TestBrief_ChooseAction(t *testing.T) {
 
 func TestBacklog_StatusAndPriorityWriteThroughStore(t *testing.T) {
 	src := newSource(t, "one", "two")
-	m, _ := New(src, true)
+	m, _ := New(src, true, Options{})
 	press(m, "2", "down", "s")
 	if m.choice == nil || m.choice.options[m.choice.cur] != "planned" {
 		t.Fatalf("status picker should open on the current status: %+v", m.choice)
@@ -224,7 +224,7 @@ func TestBacklog_StatusAndPriorityWriteThroughStore(t *testing.T) {
 
 func TestBacklog_CompletedTaskLeavesOpenList(t *testing.T) {
 	src := newSource(t, "one", "two")
-	m, _ := New(src, true)
+	m, _ := New(src, true, Options{})
 	press(m, "2", "s", "down", "down", "down", "enter") // T-1 -> completed
 	if got := task(t, src.st, "T-1").Status; got != "completed" {
 		t.Fatalf("T-1 status = %s", got)
@@ -240,7 +240,7 @@ func TestBacklog_CompletedTaskLeavesOpenList(t *testing.T) {
 
 func TestBacklog_GrabAndDrop(t *testing.T) {
 	src := newSource(t, "one", "two", "three", "four")
-	m, _ := New(src, true)
+	m, _ := New(src, true, Options{})
 	press(m, "2", "down", "down", "space", "up", "up")
 	if src.applies != 0 {
 		t.Fatal("moving a grabbed task must not write until it is dropped")
@@ -276,7 +276,7 @@ func TestBacklog_DropKeepsHiddenTasksInPlace(t *testing.T) {
 	if _, err := src.st.Apply(model.Attribution{Agent: "test"}, store.TaskUpdate{ID: "T-2", Status: &done}); err != nil {
 		t.Fatal(err)
 	}
-	m, _ := New(src, true)
+	m, _ := New(src, true, Options{})
 	// Open list: T-1 T-3 T-4. Move T-4 above T-3.
 	press(m, "2", "down", "down", "space", "up", "enter")
 	if got := ranked(t, src.st); !slices.Equal(got, []string{"T-1", "T-2", "T-4", "T-3"}) {
@@ -287,7 +287,7 @@ func TestBacklog_DropKeepsHiddenTasksInPlace(t *testing.T) {
 func TestBacklog_ApplyErrorShowsOnStatusLine(t *testing.T) {
 	src := newSource(t, "one")
 	src.failNext = errors.New("lock held")
-	m, _ := New(src, true)
+	m, _ := New(src, true, Options{})
 	press(m, "2", "s", "down", "enter")
 	if !m.statusErr || !strings.Contains(m.status, "lock held") {
 		t.Fatalf("status = %q err=%v", m.status, m.statusErr)
@@ -307,7 +307,7 @@ func TestDecisionsAndFeedback_ListsAndDetail(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	m, _ := New(src, true)
+	m, _ := New(src, true, Options{})
 	press(m, "3")
 	if ds := m.decisions(); len(ds) != 1 || ds[0].Title != "Which DB?" {
 		t.Fatalf("open decisions = %+v", ds)
@@ -321,7 +321,7 @@ func TestDecisionsAndFeedback_ListsAndDetail(t *testing.T) {
 		t.Fatal("a should show decided decisions")
 	}
 	press(m, "tab", "enter")
-	if v := m.View(); !strings.Contains(v, "export drops a row") || !strings.Contains(v, "IN THEIR WORDS") {
+	if v := m.View(); !strings.Contains(v, "export drops a row") || !strings.Contains(v, "In their words") {
 		t.Fatalf("feedback detail:\n%s", v)
 	}
 	if src.applies != 0 {
@@ -351,4 +351,26 @@ func idsOf(ts []model.Task) []string {
 		ids = append(ids, x.ID)
 	}
 	return ids
+}
+
+func TestIcons_ASCIIHasNoSymbols(t *testing.T) {
+	src := newSource(t, "one")
+	for _, set := range []IconSet{IconsASCII, IconsUnicode} {
+		m, err := New(src, true, Options{Icons: set})
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, keys := range [][]string{nil, {"2"}, {"2", "s"}} {
+			press(m, keys...)
+			for _, r := range m.View() {
+				if r >= 0xE000 && r <= 0xF8FF || r >= 0xF0000 {
+					t.Fatalf("%s icons: Nerd Font glyph %U in view after %v", set, r, keys)
+				}
+			}
+			press(m, "esc")
+		}
+	}
+	if ParseIcons("") != IconsNerd || ParseIcons(" Unicode ") != IconsUnicode || ParseIcons("bogus") != IconsNerd {
+		t.Fatal("ParseIcons")
+	}
 }

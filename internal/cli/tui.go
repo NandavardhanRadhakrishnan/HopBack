@@ -32,13 +32,15 @@ func (a *App) useTUI() bool {
 
 // runTUIProgram runs the TUI; tests replace it, since the real one needs a
 // terminal.
-var runTUIProgram = func(src tui.Source, inProject bool) (tui.Result, error) { return tui.Run(src, inProject) }
+var runTUIProgram = func(src tui.Source, inProject bool, icons tui.IconSet) (tui.Result, error) {
+	return tui.Run(src, inProject, tui.Options{Icons: icons})
+}
 
 // runTUI shows the TUI, then runs the session action chosen in it (if any)
 // and the usual after-session prompts.
 func (a *App) runTUI(inProject bool) error {
 	src := newTUISource(a)
-	res, err := runTUIProgram(src, inProject)
+	res, err := runTUIProgram(src, inProject, tui.IconSet(a.Env("HOPBACK_ICONS")))
 	if err != nil {
 		return err
 	}
@@ -114,7 +116,7 @@ func (s *tuiSource) Load(key string) (tui.ProjectView, error) {
 	v := tui.ProjectView{ID: pc.Store.Project.ID, Name: pc.Store.Project.Name, Brief: buf.String(),
 		Snapshot: mn.in.Snapshot, Default: mn.def}
 	for _, it := range mn.items {
-		v.Actions = append(v.Actions, it.label)
+		v.Actions = append(v.Actions, tui.Action{Label: it.label, Kind: it.kind})
 	}
 	return v, nil
 }

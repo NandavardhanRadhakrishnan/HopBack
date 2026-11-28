@@ -100,6 +100,7 @@ func (a *App) pickProject() error {
 
 type menuItem struct {
 	label string
+	kind  string // build, reopen or concierge
 	run   func() (launcher.Outcome, error)
 }
 
@@ -120,7 +121,7 @@ func (a *App) menuFor(pc *projectCtx) (menu, error) {
 	b := brief.Build(in)
 	l := a.launcherFor(pc)
 	obj := objective(in.Snapshot)
-	build := menuItem{label: "Start building", run: func() (launcher.Outcome, error) { return l.Build(obj) }}
+	build := menuItem{label: "Start building", kind: "build", run: func() (launcher.Outcome, error) { return l.Build(obj) }}
 	if obj != nil {
 		build.label = "Continue building: " + obj.ID + " " + obj.Title
 	}
@@ -131,10 +132,11 @@ func (a *App) menuFor(pc *projectCtx) (menu, error) {
 		prev := *last
 		items = append(items, menuItem{
 			label: fmt.Sprintf("Reopen last build conversation (%s, %s)", a.Adapter.DisplayName(), brief.Ago(a.Now(), prev.LastActivity())),
+			kind:  "reopen",
 			run:   func() (launcher.Outcome, error) { return l.Reopen(prev) },
 		})
 	}
-	items = append(items, menuItem{label: "Talk to the concierge", run: l.Concierge})
+	items = append(items, menuItem{label: "Talk to the concierge", kind: "concierge", run: l.Concierge})
 	def := len(items) - 1 // the concierge
 	if b.Mode == "mid_feature" && !b.Empty {
 		def = 0

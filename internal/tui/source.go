@@ -25,8 +25,19 @@ type ProjectView struct {
 	Name     string
 	Brief    string // the rendered status brief, plain text
 	Snapshot store.Snapshot
-	Actions  []string // session actions, in menu order
+	Actions  []Action // session actions, in menu order
 	Default  int      // index of the default action
+}
+
+// Action is one session the developer can start from the project screen.
+type Action struct {
+	Label string
+	Kind  string // "build", "reopen" or "concierge"; picks the icon
+}
+
+// Options adjusts how the TUI looks.
+type Options struct {
+	Icons IconSet // zero value: Nerd Font icons
 }
 
 // Source is what the TUI reads from and writes through. The CLI implements

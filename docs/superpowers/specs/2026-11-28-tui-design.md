@@ -65,3 +65,13 @@ Errors from the store (validation, lock, file errors) appear on the status line.
 ## Left to the builder
 
 Colours and layout details. Keep them neutral and readable in light and dark terminals.
+
+## Look (D-7, after feedback F-1)
+
+The developer tried the first build and said: "functional but not beautiful". They chose the following:
+
+- **Icons.** Nerd Font icons by default. `HOPBACK_ICONS=unicode` switches to plain Unicode symbols that every console font has; `HOPBACK_ICONS=ascii` switches to ASCII. All glyphs live in `internal/tui/theme.go`.
+- **Logo.** A block-letter HOPBACK wordmark on the project picker (shaded moss to ochre: the one bold element). Other screens get a small mark in the header bar. The wordmark is dropped below 16 rows.
+- **Palette, "trail markers".** Colour is kept for state: moss for done, active and the selection; ochre for in progress, open decisions or feedback, and a grabbed task; rust for blocked and errors; slate and blue-grey for idea and planned; signal orange only for needs-review. Each colour has a light and a dark variant (lipgloss `AdaptiveColor`). Ages ("3 weeks ago") are always neutral grey.
+- **Tables.** The picker, backlog, decisions and feedback are column tables with a header and a rule. The flexible column (title or text) takes the remaining width. Low-value columns are dropped on narrow terminals, and columns that are empty for every row (depends on, review, about) are hidden.
+- The status and priority pickers are a rounded box. The action menu has an icon per session kind (`tui.Action.Kind`).

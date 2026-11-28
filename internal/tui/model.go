@@ -42,6 +42,7 @@ type choice struct {
 // Model is the Bubble Tea model. Every write goes through Source.Apply.
 type Model struct {
 	src           Source
+	icons         IconSet
 	width, height int
 	screen        screen
 
@@ -67,13 +68,14 @@ type Model struct {
 
 	status    string
 	statusErr bool
+	moving    bool // the status line describes a move in progress
 	result    Result
 }
 
 // New builds the model. inProject opens the project in the working
 // directory (key ""); otherwise the picker is shown first.
-func New(src Source, inProject bool) (*Model, error) {
-	m := &Model{src: src, width: 80, height: 24, result: Result{Action: -1}}
+func New(src Source, inProject bool, opts Options) (*Model, error) {
+	m := &Model{src: src, icons: ParseIcons(string(opts.Icons)), width: 80, height: 24, result: Result{Action: -1}}
 	if inProject {
 		v, err := src.Load("")
 		if err != nil {
@@ -91,12 +93,12 @@ func New(src Source, inProject bool) (*Model, error) {
 }
 
 // Run shows the TUI until the developer quits or picks a session action.
-func Run(src Source, inProject bool, opts ...tea.ProgramOption) (Result, error) {
-	m, err := New(src, inProject)
+func Run(src Source, inProject bool, opts Options, progOpts ...tea.ProgramOption) (Result, error) {
+	m, err := New(src, inProject, opts)
 	if err != nil {
 		return Result{Action: -1}, err
 	}
-	final, err := tea.NewProgram(m, append([]tea.ProgramOption{tea.WithAltScreen()}, opts...)...).Run()
+	final, err := tea.NewProgram(m, append([]tea.ProgramOption{tea.WithAltScreen()}, progOpts...)...).Run()
 	if err != nil {
 		return Result{Action: -1}, err
 	}
@@ -108,9 +110,9 @@ func (m *Model) Result() Result { return m.result }
 
 func (m *Model) Init() tea.Cmd { return nil }
 
-func (m *Model) setStatus(msg string)       { m.status, m.statusErr = msg, false }
-func (m *Model) setError(err error)         { m.status, m.statusErr = err.Error(), true }
-func (m *Model) clearStatus()               { m.status, m.statusErr = "", false }
+func (m *Model) setStatus(msg string)       { m.status, m.statusErr, m.moving = msg, false, false }
+func (m *Model) setError(err error)         { m.status, m.statusErr, m.moving = err.Error(), true, false }
+func (m *Model) clearStatus()               { m.status, m.statusErr, m.moving = "", false, false }
 func (m *Model) quit() (tea.Model, tea.Cmd) { return m, tea.Quit }
 
 func (m *Model) enterProject(key string, v ProjectView) {
@@ -406,7 +408,8 @@ func (m *Model) updateList(key string) (tea.Model, tea.Cmd) {
 			for _, x := range m.tasks() {
 				m.grab = append(m.grab, x.ID)
 			}
-			m.setStatus("Moving " + task.ID + ": ↑/↓ to move, enter to drop, esc to cancel.")
+			m.setStatus("Moving " + task.ID + ". Drop it where it belongs.")
+			m.moving = true
 		}
 	}
 	return m, nil
