@@ -1,28 +1,26 @@
 {
   "schema_version": 1,
-  "revision": 17,
-  "updated_at": "2026-11-28T11:34:54.4849935Z",
+  "revision": 18,
+  "updated_at": "2026-11-28T11:45:36.3061114Z",
   "updated_by": {
     "session": "20261128T112913Z-20be23",
     "agent": "claude-code"
   },
   "project_status": "active",
-  "mode": "mid_feature",
-  "bottom_line": "T-13 is built on branch feat/next-alt-decisions: next-set alternatives can now name open decisions (decision_id), and the brief lists alternatives under RECOMMENDED NEXT. Tests pass; it is not yet committed.",
-  "current_feature": {
-    "task_id": "T-13",
-    "why": "A concierge couldn't list an open decision or brainstorm as an alternative, so the next session lost it.",
-    "stopped_at": "Code, tests, HOPBACK.md v6, spec and the binary are done; nothing committed.",
-    "next_step": "Developer reviews; then commit, open a PR, merge, mark T-13 completed."
-  },
+  "mode": "between_features",
+  "bottom_line": "T-13 is merged (PR #6): next-set alternatives can name open decisions (--alt \"D-n: reason\"), and the brief lists alternatives under RECOMMENDED NEXT. bin/hopback.exe is rebuilt from main.",
   "recommended_next": {
-    "task_id": "T-13",
-    "reason": "Finish: commit and PR the built change."
+    "task_id": "T-2",
+    "reason": "Recover sessions that ended without /park; the biggest reliability gain."
   },
   "alternatives": [
     {
-      "task_id": "T-2",
-      "reason": "Recover sessions that ended without /park; the biggest reliability gain."
+      "task_id": "T-3",
+      "reason": "Codex adapter: proves the agent-agnostic core and gives a fallback agent."
+    },
+    {
+      "task_id": "T-12",
+      "reason": "task reorder --after: a small CLI quality-of-life fix."
     }
   ]
 }
