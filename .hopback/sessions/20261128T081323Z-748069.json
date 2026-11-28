@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "id": "20261128T081323Z-748069",
+  "project_id": "4b385f4a-3302-465b-ae06-1422fa4c5b67",
+  "role": "build",
+  "agent": "claude-code",
+  "native_session_id": "5e3ea068-ef19-449f-9f8e-0e0e31ed1a80",
+  "name": "hopback build: T-10 Fix HOPBACK.md: origin rule and batch fi",
+  "objective_task_id": "T-10",
+  "status": "interrupted",
+  "launched": true,
+  "started_at": "2026-11-28T08:13:23.3818967Z",
+  "ended_at": "2026-11-28T08:17:47.1864357Z"
+}

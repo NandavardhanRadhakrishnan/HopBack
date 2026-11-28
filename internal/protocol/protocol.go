@@ -15,7 +15,7 @@ import (
 
 // TemplateVersion is bumped whenever HOPBACK.md or the park skill changes, so
 // installed copies are refreshed.
-const TemplateVersion = 2
+const TemplateVersion = 3
 
 //go:embed templates/HOPBACK.md
 var hopbackMD []byte
