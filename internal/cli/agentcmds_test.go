@@ -245,3 +245,16 @@ func TestFeedbackCLI_AddConvertListContext(t *testing.T) {
 		t.Fatalf("%q", out)
 	}
 }
+
+func TestNextSetCLI_DecisionAlternative(t *testing.T) {
+	app, _, root := newApp(t, nil)
+	run(app, "", "task", "add", "--title", "A", "--origin", "user")
+	run(app, "", "decision", "add", "--title", "Lookups?")
+	if _, e, code := run(app, "", "next", "set", "T-1", "--reason", "R", "--alt", "D-1: decide first"); code != 0 {
+		t.Fatal(e)
+	}
+	st := loadState(t, root)
+	if st.Alternatives[0] != (model.Pick{DecisionID: "D-1", Reason: "decide first"}) {
+		t.Fatal(st)
+	}
+}

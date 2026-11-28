@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"os"
 	"sort"
+	"strings"
 	"time"
 
 	"github.com/spf13/cobra"
@@ -415,21 +416,25 @@ func (a *App) nextSetCmd() *cobra.Command {
 	var alts []string
 	cmd := &cobra.Command{
 		Use:   "set T-n",
-		Short: "Record the recommended next task and alternatives",
+		Short: "Record the recommended next task and alternatives (tasks or decisions)",
 		Args:  cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			return a.write(func() ([]store.Op, error) {
 				op := store.NextSet{TaskID: args[0], Reason: reason}
 				for _, s := range alts {
 					id, why := splitPair(s)
-					op.Alternatives = append(op.Alternatives, model.Pick{TaskID: id, Reason: why})
+					p := model.Pick{TaskID: id, Reason: why}
+					if strings.HasPrefix(id, "D-") {
+						p = model.Pick{DecisionID: id, Reason: why}
+					}
+					op.Alternatives = append(op.Alternatives, p)
 				}
 				return []store.Op{op}, nil
 			}, ok)
 		},
 	}
 	cmd.Flags().StringVar(&reason, "reason", "", "why this task next")
-	cmd.Flags().StringArrayVar(&alts, "alt", nil, `"T-m: reason" (repeatable)`)
+	cmd.Flags().StringArrayVar(&alts, "alt", nil, `"T-m: reason" or "D-n: reason" (repeatable)`)
 	return cmd
 }
 

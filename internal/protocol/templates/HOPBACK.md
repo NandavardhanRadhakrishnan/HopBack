@@ -1,4 +1,4 @@
-<!-- hopback-template v5 -->
+<!-- hopback-template v6 -->
 # Hopback
 
 This project uses **Hopback** to keep track of where the work stands across agent sessions. The files in `.hopback/` are the project's memory: the backlog, decisions, the developer's feedback, the latest status, and a handoff from every parked session. The developer reads a brief built from these files when they return to the project, so keep them accurate.
@@ -102,7 +102,7 @@ hopback architecture change --summary S --affects T-1,T-2
 hopback review clear T-n
 hopback state get
 hopback state set --expect-revision N --file state.json      # --file - reads stdin
-hopback next set T-n --reason R [--alt "T-m: reason"]...
+hopback next set T-n --reason R [--alt "T-m: reason"]...    # an --alt may be an open decision: "D-n: reason"
 hopback batch --file ops.json                                # many changes in one call, all or nothing
 hopback session checkpoint --handoff-file checkpoint.md      # mid-session snapshot; doesn't park
 hopback session park --handoff-file handoff.md               # --handoff-file - reads stdin
@@ -120,7 +120,7 @@ hopback session park --handoff-file handoff.md               # --handoff-file - 
 | `architecture_change` | `summary`, `affects` (array) |
 | `review_clear` | `task_id` |
 | `state_set` | `expect_revision`, `state` (the object `state set` takes) |
-| `next_set` | `task_id`, `reason`, `alternatives` (array of `{"task_id", "reason"}`) |
+| `next_set` | `task_id`, `reason`, `alternatives` (array of `{"task_id", "reason"}` or `{"decision_id", "reason"}`) |
 | `feedback_add` | `type`, `text`, `about` (array), `status`, `answer`, `note` |
 | `feedback_update` | `id`, plus any of `type`, `text`, `about` (array), `status`, `answer`, `note`, `converted_to` (array; adds links) |
 
@@ -132,7 +132,7 @@ hopback session park --handoff-file handoff.md               # --handoff-file - 
   {"op": "task_update", "id": "T-3", "status": "completed"},
   {"op": "decision_add", "title": "Which database?", "options": [{"name": "Postgres", "tradeoffs": "familiar, needs a server"}, {"name": "SQLite", "tradeoffs": "embedded, single writer"}]},
   {"op": "decision_resolve", "id": "D-2", "decision": "SQLite", "rationale": "single user"},
-  {"op": "next_set", "task_id": "T-4", "reason": "unblocks export", "alternatives": [{"task_id": "T-5", "reason": "quick win"}]}
+  {"op": "next_set", "task_id": "T-4", "reason": "unblocks export", "alternatives": [{"task_id": "T-5", "reason": "quick win"}, {"decision_id": "D-2", "reason": "settle the database first"}]}
 ]
 ```
 
@@ -145,12 +145,12 @@ hopback session park --handoff-file handoff.md               # --handoff-file - 
   "current_feature": {"task_id": "T-n", "why": "...", "stopped_at": "...", "next_step": "..."},
   "blockers": ["..."],
   "recommended_next": {"task_id": "T-n", "reason": "..."},
-  "alternatives": [{"task_id": "T-m", "reason": "..."}],
+  "alternatives": [{"task_id": "T-m", "reason": "..."}, {"decision_id": "D-n", "reason": "..."}],
   "project_status": "active | paused | blocked | completed | archived"
 }
 ```
 
-`current_feature` is required when `mode` is `mid_feature`. Pass the `revision` from `hopback state get` as `--expect-revision`. If someone else has changed the state since you read it, the write is refused: read it again and retry.
+The recommended next is always a task. Each alternative names one task (`task_id`) or one decision to settle (`decision_id`). `current_feature` is required when `mode` is `mid_feature`. Pass the `revision` from `hopback state get` as `--expect-revision`. If someone else has changed the state since you read it, the write is refused: read it again and retry.
 
 ## Parking (when the developer types /park or asks to park)
 
@@ -170,4 +170,4 @@ If `session park` refuses, fix what it lists and run it again. If you can't comp
 
 ## The concierge
 
-A concierge session is for planning and doesn't change project code. It reviews the backlog with the developer, reorders and updates it, records decisions, and records what to build next with `hopback next set`. Use `hopback batch` for bulk changes. Every concierge starts fresh, so write down anything worth keeping as it happens.
+A concierge session is for planning and doesn't change project code. It reviews the backlog with the developer, reorders and updates it, records decisions, and records what to build next with `hopback next set`. If an open decision or a brainstorm should come first, list its decision as an alternative (`--alt "D-n: reason"`); a brainstorm with no decision yet can be recorded as one. Use `hopback batch` for bulk changes. Every concierge starts fresh, so write down anything worth keeping as it happens.

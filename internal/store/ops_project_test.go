@@ -2,6 +2,7 @@ package store
 
 import (
 	"errors"
+	"reflect"
 	"strings"
 	"testing"
 
@@ -128,4 +129,38 @@ func TestDecodeBatch_StateSetAcceptsStateGetFields(t *testing.T) {
 	if s, _ := st.Load(); s.State.Revision != 1 || s.State.UpdatedBy.Session != "s1" {
 		t.Fatal(s.State)
 	}
+}
+
+func TestNextSet_DecisionAlternative(t *testing.T) {
+	st := newStore(t)
+	addTasks(t, st, "A", "B")
+	ok(t)(st.Apply(attr, DecisionAdd{Title: "Lookups?"}))
+	alts := []model.Pick{{TaskID: "T-2", Reason: "smaller"}, {DecisionID: "D-1", Reason: "settle lookups first"}}
+	ok(t)(st.Apply(attr, NextSet{TaskID: "T-1", Reason: "unblocks B", Alternatives: alts}))
+	s, _ := st.Load()
+	if !reflect.DeepEqual(s.State.Alternatives, alts) {
+		t.Fatal(s.State.Alternatives)
+	}
+	for _, bad := range []model.Pick{{DecisionID: "D-9", Reason: "r"}, {Reason: "r"}, {TaskID: "T-2", DecisionID: "D-1", Reason: "r"}} {
+		if _, err := st.Apply(attr, NextSet{TaskID: "T-1", Reason: "r", Alternatives: []model.Pick{bad}}); err == nil {
+			t.Fatalf("accepted alternative %+v", bad)
+		}
+	}
+}
+
+func TestNextSet_RecommendedMustBeTask(t *testing.T) {
+	st := newStore(t)
+	addTasks(t, st, "A")
+	ok(t)(st.Apply(attr, DecisionAdd{Title: "Lookups?"}))
+	_, err := st.Apply(attr, NextSet{TaskID: "D-1", Reason: "r"})
+	if err == nil || !strings.Contains(err.Error(), "alternative") {
+		t.Fatal(err)
+	}
+	in := StateInput{Mode: "between_features", BottomLine: "x", RecommendedNext: &model.Pick{TaskID: "T-1", DecisionID: "D-1", Reason: "r"}}
+	if _, err := st.Apply(attr, StateSet{State: in}); err == nil {
+		t.Fatal("state set accepted a decision as recommended next")
+	}
+	in.RecommendedNext = &model.Pick{TaskID: "T-1", Reason: "r"}
+	in.Alternatives = []model.Pick{{DecisionID: "D-1", Reason: "r"}}
+	ok(t)(st.Apply(attr, StateSet{State: in}))
 }
