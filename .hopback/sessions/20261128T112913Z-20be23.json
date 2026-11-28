@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "id": "20261128T112913Z-20be23",
+  "project_id": "4b385f4a-3302-465b-ae06-1422fa4c5b67",
+  "role": "build",
+  "agent": "claude-code",
+  "native_session_id": "4910ac7d-7e3d-4387-99dd-06f5a4eb3263",
+  "name": "hopback build: T-13 next set --alt: allow decisions/brainsto",
+  "objective_task_id": "T-13",
+  "status": "active",
+  "launched": true,
+  "started_at": "2026-11-28T11:29:13.4350995Z",
+  "checkpoints": [
+    {
+      "at": "2026-11-28T11:34:54.5876089Z",
+      "file": "sessions/20261128T112913Z-20be23.checkpoint-1.md"
+    }
+  ]
+}
