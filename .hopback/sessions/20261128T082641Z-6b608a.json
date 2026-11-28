@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "id": "20261128T082641Z-6b608a",
+  "project_id": "4b385f4a-3302-465b-ae06-1422fa4c5b67",
+  "role": "build",
+  "agent": "claude-code",
+  "native_session_id": "186b7493-d663-4ba8-90f3-12f635baceae",
+  "name": "hopback build: T-1 Session checkpoints",
+  "objective_task_id": "T-1",
+  "status": "active",
+  "launched": true,
+  "started_at": "2026-11-28T08:26:41.3953382Z",
+  "checkpoints": [
+    {
+      "at": "2026-11-28T08:32:48.4508023Z",
+      "file": "sessions/20261128T082641Z-6b608a.checkpoint-1.md"
+    }
+  ]
+}
