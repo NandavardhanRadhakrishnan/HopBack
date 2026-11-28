@@ -1,4 +1,4 @@
-<!-- hopback-template v2 -->
+<!-- hopback-template v3 -->
 # Hopback
 
 This project uses **Hopback** to keep track of where the work stands across agent sessions. The files in `.hopback/` are the project's memory: the backlog, decisions, the latest status, and a handoff from every parked session. The developer reads a brief built from these files when they return to the project, so keep them accurate.
@@ -29,13 +29,15 @@ Read these files directly whenever you like. **Change them only through the `hop
 
 | Situation | What to do |
 |---|---|
-| The developer explicitly asks ("add this to the backlog", "let's go with Postgres") | Record it directly, with `--origin user`. |
+| The developer explicitly asks ("add this to the backlog", "let's go with Postgres") | Record what they asked for directly, with `--origin user`. |
 | You come up with an idea, feature, refactor or decision yourself | Ask the developer first. Record it only if they agree, with `--origin agent`. |
+| The developer reports a problem and you propose a fix | The problem is theirs; the fix is your idea. Record the problem, in their words, with `--origin user`. Ask before recording your fix, and record it with `--origin agent`. |
+| The developer asks a question | Answer it in the conversation. Don't record the question as a task. If the answer leaves a choice for the developer, record an open decision. |
 | You start, finish or get blocked on a task | Update its status directly. |
 | A change may affect other backlog items | `hopback architecture change --summary "..." --affects T-3,T-7`. Never change or cancel those tasks yourself; they are flagged for the developer to review. |
 | You need the developer to make a call you can't | Record an open decision: `hopback decision add --title "..." --option "name: tradeoffs"` |
 
-Record project-level changes, not every edit.
+Record project-level changes, not every edit. `--origin user` means the developer asked for that change. Use it only for what they asked for, never for what you suggested in reply, even if they agreed to your suggestion.
 
 ## Switching git branches
 
@@ -70,7 +72,29 @@ hopback batch --file ops.json                                # many changes in o
 hopback session park --handoff-file handoff.md               # --handoff-file - reads stdin
 ```
 
-`batch` takes a JSON array of operations. Each one looks like `{"op": "<name>", ...fields}`. The op names are `task_add`, `task_update`, `task_reorder`, `decision_add`, `decision_resolve`, `architecture_change`, `review_clear`, `state_set` and `next_set`. Each takes the same fields as its command, in snake_case: `depends_on`, `task_id`, `ids`, `expect_revision`, and `state` for `state_set`.
+`batch` takes a JSON array of operations. Each one looks like `{"op": "<name>", ...fields}`. Unknown ops and unknown fields are rejected, and nothing is applied if any operation fails. The fields don't always match the command's flags:
+
+| Op | Fields |
+|---|---|
+| `task_add` | `title`, `description`, `type`, `priority`, `status`, `depends_on` (array), `origin` |
+| `task_update` | `id`, plus any of `title`, `description`, `type`, `priority`, `status`, `depends_on` |
+| `task_reorder` | `ids` (array) |
+| `decision_add` | `title`, `context`, `options` (array of `{"name", "tradeoffs"}`), `decision`, `rationale`, `supersedes` |
+| `decision_resolve` | `id`, `decision`, `rationale` |
+| `architecture_change` | `summary`, `affects` (array) |
+| `review_clear` | `task_id` |
+| `state_set` | `expect_revision`, `state` (the object `state set` takes) |
+| `next_set` | `task_id`, `reason`, `alternatives` (array of `{"task_id", "reason"}`) |
+
+```json
+[
+  {"op": "task_add", "title": "Export to CSV", "priority": "high", "origin": "user"},
+  {"op": "task_update", "id": "T-3", "status": "completed"},
+  {"op": "decision_add", "title": "Which database?", "options": [{"name": "Postgres", "tradeoffs": "familiar, needs a server"}, {"name": "SQLite", "tradeoffs": "embedded, single writer"}]},
+  {"op": "decision_resolve", "id": "D-2", "decision": "SQLite", "rationale": "single user"},
+  {"op": "next_set", "task_id": "T-4", "reason": "unblocks export", "alternatives": [{"task_id": "T-5", "reason": "quick win"}]}
+]
+```
 
 `state set` takes:
 
