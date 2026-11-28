@@ -162,3 +162,27 @@ func TestBuild_InterruptedWithCheckpoint(t *testing.T) {
 		t.Fatal(out)
 	}
 }
+
+func TestRender_OpenFeedbackSection(t *testing.T) {
+	in := midFeatureInput()
+	in.Snapshot.Feedback = model.FeedbackList{Items: []model.Feedback{
+		{ID: "F-1", Type: "bug", Text: "Diff view shows nothing for new files", About: []string{"T-12"}, Status: "raised"},
+		{ID: "F-2", Type: "question", Text: "Is history kept forever?", Status: "answered", Answer: "Yes."},
+	}}
+	var buf bytes.Buffer
+	Render(&buf, Build(in))
+	want := "NEEDS YOUR DECISION\n  D-4   Store full revisions or only diffs?\n  T-9   Sharing API (review: Auth moved to sessions)\n\n" +
+		"OPEN FEEDBACK\n  F-1   bug: Diff view shows nothing for new files (about T-12)\n\n" +
+		"RECOMMENDED NEXT\n"
+	if got := buf.String(); !strings.Contains(got, want) || strings.Contains(got, "F-2") {
+		t.Fatalf("got:\n%s", got)
+	}
+}
+
+func TestChangesSince_Feedback(t *testing.T) {
+	evs := []model.Event{{TS: fixed, Type: model.EvFeedbackRecorded, Agent: "a", Data: map[string]any{"feedback_id": "F-1", "text": "Export drops a row"}}}
+	got := ChangesSince(evs, fixed.Add(-time.Hour), 0)
+	if len(got) != 1 || got[0] != `2026-11-05  feedback_recorded F-1 "Export drops a row" (a)` {
+		t.Fatal(got)
+	}
+}

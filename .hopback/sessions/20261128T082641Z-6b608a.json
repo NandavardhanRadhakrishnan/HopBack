@@ -10,12 +10,7 @@
   "status": "parked",
   "launched": true,
   "started_at": "2026-11-28T08:26:41.3953382Z",
-  "parked_at": "2026-11-28T08:37:47.5544708Z",
-  "handoff": "sessions/20261128T082641Z-6b608a.md",
-  "checkpoints": [
-    {
-      "at": "2026-11-28T08:32:48.4508023Z",
-      "file": "sessions/20261128T082641Z-6b608a.checkpoint-1.md"
-    }
-  ]
+  "ended_at": "2026-11-28T08:55:57.8752678Z",
+  "parked_at": "2026-11-28T08:54:26.810323Z",
+  "handoff": "sessions/20261128T082641Z-6b608a.md"
 }

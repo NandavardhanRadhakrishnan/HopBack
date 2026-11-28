@@ -72,9 +72,12 @@ type Snapshot struct {
 	State     model.State
 	Backlog   model.Backlog
 	Decisions model.Decisions
+	Feedback  model.FeedbackList
 }
 
-// Load reads state, backlog and decisions without taking the lock.
+// Load reads state, backlog, decisions and feedback without taking the lock.
+// A missing feedback.json (projects created before feedback records) reads
+// as an empty list.
 func (s *Store) Load() (Snapshot, error) {
 	var snap Snapshot
 	for _, f := range []struct {
@@ -84,6 +87,10 @@ func (s *Store) Load() (Snapshot, error) {
 		if err := s.readJSON(f.name, f.v); err != nil {
 			return snap, err
 		}
+	}
+	snap.Feedback = model.FeedbackList{SchemaVersion: model.SchemaVersion, Items: []model.Feedback{}}
+	if err := s.readJSON("feedback.json", &snap.Feedback); err != nil && !errors.Is(err, os.ErrNotExist) {
+		return snap, err
 	}
 	return snap, nil
 }
@@ -97,6 +104,7 @@ type Tx struct {
 	events                               []model.Event
 	created                              []string
 	backlogDirty, decisDirty, stateDirty bool
+	feedbackDirty                        bool
 }
 
 // Emit records an event to append when the transaction commits and returns its ID.
@@ -119,6 +127,7 @@ func (tx *Tx) Task(id string) (*model.Task, error) {
 func (tx *Tx) MarkBacklog()   { tx.backlogDirty = true }
 func (tx *Tx) MarkDecisions() { tx.decisDirty = true }
 func (tx *Tx) MarkState()     { tx.stateDirty = true }
+func (tx *Tx) MarkFeedback()  { tx.feedbackDirty = true }
 
 // Op is one validated change to a project.
 type Op interface{ Apply(tx *Tx) error }
@@ -155,6 +164,14 @@ func (s *Store) Apply(attr model.Attribution, ops ...Op) (Result, error) {
 				tx.Decisions.Items = []model.Decision{}
 			}
 			if err := fsutil.WriteJSON(s.Path("decisions.json"), tx.Decisions); err != nil {
+				return err
+			}
+		}
+		if tx.feedbackDirty {
+			if tx.Feedback.Items == nil {
+				tx.Feedback.Items = []model.Feedback{}
+			}
+			if err := fsutil.WriteJSON(s.Path("feedback.json"), tx.Feedback); err != nil {
 				return err
 			}
 		}

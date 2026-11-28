@@ -16,6 +16,8 @@ type (
 	ProjectStatus  string
 	Role           string
 	SessionStatus  string
+	FeedbackType   string
+	FeedbackStatus string
 )
 
 func TaskTypeValues() []string {
@@ -35,6 +37,10 @@ func ProjectStatusValues() []string {
 }
 func RoleValues() []string          { return []string{"build", "concierge"} }
 func SessionStatusValues() []string { return []string{"active", "parked", "interrupted", "completed"} }
+func FeedbackTypeValues() []string  { return []string{"bug", "request", "question"} }
+func FeedbackStatusValues() []string {
+	return []string{"raised", "answered", "accepted", "converted", "dismissed"}
+}
 
 func (v TaskType) Valid() bool       { return slices.Contains(TaskTypeValues(), string(v)) }
 func (v Priority) Valid() bool       { return slices.Contains(PriorityValues(), string(v)) }
@@ -45,6 +51,8 @@ func (v Mode) Valid() bool           { return slices.Contains(ModeValues(), stri
 func (v ProjectStatus) Valid() bool  { return slices.Contains(ProjectStatusValues(), string(v)) }
 func (v Role) Valid() bool           { return slices.Contains(RoleValues(), string(v)) }
 func (v SessionStatus) Valid() bool  { return slices.Contains(SessionStatusValues(), string(v)) }
+func (v FeedbackType) Valid() bool   { return slices.Contains(FeedbackTypeValues(), string(v)) }
+func (v FeedbackStatus) Valid() bool { return slices.Contains(FeedbackStatusValues(), string(v)) }
 
 // ParseOrigin accepts the short forms "user" and "agent" as well as the stored values.
 func ParseOrigin(s string) (Origin, error) {
@@ -75,4 +83,6 @@ const (
 	EvSessionEndedWithoutHandoff = "session_ended_without_handoff"
 	EvSessionCompleted           = "session_completed"
 	EvSessionRevived             = "session_revived"
+	EvFeedbackRecorded           = "feedback_recorded"
+	EvFeedbackUpdated            = "feedback_updated"
 )

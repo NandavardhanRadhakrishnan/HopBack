@@ -115,6 +115,7 @@ func create(hp string, p model.Project, now time.Time) error {
 		{"state.json", model.State{SchemaVersion: model.SchemaVersion, ProjectStatus: "active"}},
 		{"backlog.json", model.Backlog{SchemaVersion: model.SchemaVersion, Items: []model.Task{}}},
 		{"decisions.json", model.Decisions{SchemaVersion: model.SchemaVersion, Items: []model.Decision{}}},
+		{"feedback.json", model.FeedbackList{SchemaVersion: model.SchemaVersion, Items: []model.Feedback{}}},
 	}
 	for _, f := range files {
 		if err := fsutil.WriteJSON(filepath.Join(hp, f.name), f.v); err != nil {

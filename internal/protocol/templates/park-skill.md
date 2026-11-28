@@ -2,10 +2,10 @@
 name: park
 description: Park this Hopback session - update the project state and write the handoff so the developer can pick up later.
 ---
-<!-- hopback-template v4 -->
+<!-- hopback-template v5 -->
 Park this session following the "Parking" section of `.hopback/HOPBACK.md`:
 
-1. Update the tasks you worked on (`hopback task update`).
+1. Update the tasks and feedback you worked on (`hopback task update`, `hopback feedback update`).
 2. Record decisions not yet recorded.
 3. Run `hopback state get`, then `hopback state set --expect-revision <revision>` with the new status.
 4. Write the handoff with the sections Objective, Done, Stopped at, Unfinished, Gotchas and Next step.

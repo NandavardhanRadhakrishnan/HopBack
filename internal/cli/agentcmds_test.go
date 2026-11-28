@@ -206,3 +206,42 @@ func TestSessionCheckpointCLI_AndContextFallback(t *testing.T) {
 		t.Fatal(ctx)
 	}
 }
+
+func TestFeedbackCLI_AddConvertListContext(t *testing.T) {
+	app, _, _ := newApp(t, nil)
+	run(app, "", "task", "add", "--title", "Export", "--origin", "user")
+	if out, e, code := run(app, "", "feedback", "add", "--type", "bug", "--text", "Export drops the last row", "--about", "T-1"); code != 0 || out != "F-1\n" {
+		t.Fatal(out, e)
+	}
+	if out, e, code := run(app, "", "feedback", "add", "--type", "question", "--text", "CSV or XLSX?"); code != 0 || out != "F-2\n" {
+		t.Fatal(out, e)
+	}
+	if out, e, code := run(app, "", "task", "add", "--title", "Fix last-row drop", "--type", "bug", "--origin", "user", "--from-feedback", "F-1"); code != 0 || out != "T-2\n" {
+		t.Fatal(out, e)
+	}
+	if _, e, code := run(app, "", "feedback", "update", "F-2", "--status", "answered"); code != 1 || !strings.Contains(e, "answer") {
+		t.Fatal(code, e)
+	}
+	out, _, _ := run(app, "", "feedback", "list")
+	if out != "F-2   raised     question  CSV or XLSX?\n" {
+		t.Fatalf("%q", out)
+	}
+	out, _, _ = run(app, "", "feedback", "list", "--all")
+	if !strings.Contains(out, "F-1   converted  bug       Export drops the last row (about T-1) -> T-2\n") {
+		t.Fatalf("%q", out)
+	}
+	out, _, _ = run(app, "", "context")
+	var ctx struct {
+		OpenFeedback []model.Feedback `json:"open_feedback"`
+	}
+	if err := json.Unmarshal([]byte(out), &ctx); err != nil || len(ctx.OpenFeedback) != 1 || ctx.OpenFeedback[0].ID != "F-2" {
+		t.Fatal(out, err)
+	}
+	if _, e, code := run(app, "", "decision", "add", "--title", "CSV or XLSX?", "--from-feedback", "F-2"); code != 0 {
+		t.Fatal(e)
+	}
+	out, _, _ = run(app, "", "feedback", "list", "--json")
+	if out != "[]\n" {
+		t.Fatalf("%q", out)
+	}
+}
