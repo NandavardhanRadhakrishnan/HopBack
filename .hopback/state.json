@@ -1,23 +1,23 @@
 {
   "schema_version": 1,
-  "revision": 10,
-  "updated_at": "2026-11-28T09:06:44.4654439Z",
+  "revision": 15,
+  "updated_at": "2026-11-28T11:25:27.8875059Z",
   "updated_by": {
-    "session": "20261128T085854Z-a624eb",
+    "session": "20261128T091624Z-743e26",
     "agent": "claude-code"
   },
   "project_status": "active",
   "mode": "mid_feature",
-  "bottom_line": "T-11 feedback records is built and tested on branch feat/feedback-records (uncommitted): bugs, requests and questions from the developer are now F-n records with a lifecycle, linked to tasks and decisions. It needs a commit and PR.",
+  "bottom_line": "The T-9 interactive TUI is done and in a PR from feat/tui: picker, brief, backlog/decisions/feedback views, backlog editing, restyled (D-7) with the Claude Design wordmark (T-14). It merges once you've reviewed it.",
   "current_feature": {
-    "task_id": "T-11",
-    "why": "Developer feedback was being misfiled as tasks; questions and the about-link were lost (D-2).",
-    "stopped_at": "Core ops, CLI, batch, context, brief, HOPBACK.md v5 and design doc done; go test/vet pass; uncommitted on feat/feedback-records.",
-    "next_step": "Commit and open a PR once the developer agrees, then mark T-11 completed after merge."
+    "task_id": "T-9",
+    "why": "Every session opens on the hopback screen; D-5 chose full scope (views plus backlog editing).",
+    "stopped_at": "PR opened from feat/tui; developer approved the look.",
+    "next_step": "Merge the PR, mark T-9 completed, rebuild bin/hopback.exe from main."
   },
   "recommended_next": {
     "task_id": "T-9",
-    "reason": "Queued right after T-11 at the developer's request (high priority)."
+    "reason": "Merge the open PR."
   },
   "alternatives": [
     {
@@ -26,7 +26,7 @@
     },
     {
       "task_id": "T-2",
-      "reason": "Unblocked by T-1: recover sessions that ended without /park."
+      "reason": "Recover sessions that ended without /park."
     }
   ]
 }

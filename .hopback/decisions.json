@@ -76,6 +76,52 @@
       "decided_at": "2026-11-28T09:01:14.0731129Z",
       "source_session": "20261128T085854Z-a624eb",
       "recorded_by": "claude-code"
+    },
+    {
+      "id": "D-5",
+      "title": "T-9 TUI scope: full (views plus backlog editing)",
+      "status": "decided",
+      "context": "T-9 was a one-line idea. Concierge 2026-11-28 offered v1 (read-only views replacing the numbered-prompt loop) vs full scope (also editing in the TUI). This also closes the 'T-9 priority question still unanswered' note carried in handoffs; D-3 had already answered it.",
+      "options": [
+        {
+          "name": "v1 read-only",
+          "tradeoffs": "smaller and keeps all edits with agents; less useful for quick triage"
+        },
+        {
+          "name": "full scope",
+          "tradeoffs": "fast human triage in the TUI; more work; must call the same core store functions and attribute human edits"
+        }
+      ],
+      "decision": "Full scope: a Bubble Tea TUI with the project picker, a brief you can scroll, the action menu, backlog/decisions/feedback views, and backlog editing (reorder, status/priority changes). Plain-prompt fallback when not a TTY.",
+      "rationale": "Developer's choice. Editing must go through the same internal/store operations as the CLI (one core, many interfaces), with no TUI-only logic.",
+      "created_at": "2026-11-28T09:15:28.8825659Z",
+      "decided_at": "2026-11-28T09:15:28.8825659Z",
+      "source_session": "20261128T091350Z-9474e8",
+      "recorded_by": "claude-code"
+    },
+    {
+      "id": "D-6",
+      "title": "T-9 TUI behaviour: attribution, saving, views, fallback",
+      "status": "decided",
+      "context": "Asked at the start of the T-9 build session, 2026-11-28.",
+      "decision": "TUI writes outside an agent session are attributed to agent \"human\" with no session. Status and priority changes save at once; reordering is grab-and-drop (space grabs, arrows move, enter drops and saves one reorder; esc cancels). Decisions and feedback views are read-only. The plain prompts are used automatically when stdin/stdout isn't a terminal, and with a --plain flag.",
+      "rationale": "Developer's choices; all were the recommended options.",
+      "created_at": "2026-11-28T09:18:50.6889882Z",
+      "decided_at": "2026-11-28T09:18:50.6889882Z",
+      "source_session": "20261128T091624Z-743e26",
+      "recorded_by": "claude-code"
+    },
+    {
+      "id": "D-7",
+      "title": "T-9 TUI look: Nerd icons, wordmark, trail-marker palette, backlog table",
+      "status": "decided",
+      "context": "Developer feedback F-1 after first try: functional but not beautiful.",
+      "decision": "Nerd Font icons by default (HOPBACK_ICONS=unicode|ascii to switch). Big block wordmark on the project picker, small mark in other headers. 'Trail markers' palette: moss for done/active/selection, ochre in progress, rust blocked, slate/blue-grey for idea/planned, signal orange only for needs-review; light and dark variants. Backlog as a table: ID, status, priority, type, title, depends on, review flag, updated age (neutral grey).",
+      "rationale": "Developer's choices.",
+      "created_at": "2026-11-28T09:43:35.7318216Z",
+      "decided_at": "2026-11-28T09:43:35.7318216Z",
+      "source_session": "20261128T091624Z-743e26",
+      "recorded_by": "claude-code"
     }
   ]
 }

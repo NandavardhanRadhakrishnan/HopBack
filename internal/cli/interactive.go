@@ -38,11 +38,20 @@ func (a *App) confirm(question string) bool {
 }
 
 // interactive is `hopback` with no arguments.
+// It runs the TUI in a terminal, and the plain prompts otherwise or with
+// --plain.
 func (a *App) interactive() error {
+	inProject := true
 	if _, err := project.Find(a.WorkDir); errors.Is(err, project.ErrNotProject) {
-		return a.pickProject()
+		inProject = false
 	} else if err != nil {
 		return err
+	}
+	if a.useTUI() {
+		return a.runTUI(inProject)
+	}
+	if !inProject {
+		return a.pickProject()
 	}
 	pc, err := a.openHuman("")
 	if err != nil {
@@ -91,40 +100,59 @@ func (a *App) pickProject() error {
 
 type menuItem struct {
 	label string
+	kind  string // build, reopen or concierge
 	run   func() (launcher.Outcome, error)
 }
 
-// projectMenu shows the brief, then offers the next session.
-func (a *App) projectMenu(pc *projectCtx) error {
+// menu is a project's brief and the session actions offered after it. The
+// plain prompts and the TUI build it the same way.
+type menu struct {
+	in    brief.Input
+	brief brief.Brief
+	items []menuItem
+	def   int // index of the default item
+}
+
+func (a *App) menuFor(pc *projectCtx) (menu, error) {
 	in, err := a.briefInput(pc)
 	if err != nil {
-		return err
+		return menu{}, err
 	}
 	b := brief.Build(in)
-	brief.Render(a.Out, b)
-	fmt.Fprintln(a.Out)
-
 	l := a.launcherFor(pc)
 	obj := objective(in.Snapshot)
-	build := menuItem{label: "Start building", run: func() (launcher.Outcome, error) { return l.Build(obj) }}
+	build := menuItem{label: "Start building", kind: "build", run: func() (launcher.Outcome, error) { return l.Build(obj) }}
 	if obj != nil {
 		build.label = "Continue building: " + obj.ID + " " + obj.Title
 	}
 	items := []menuItem{build}
 	if last, err := pc.Sessions.LatestBuild(); err != nil {
-		return err
+		return menu{}, err
 	} else if last != nil && last.NativeSessionID != "" {
 		prev := *last
 		items = append(items, menuItem{
 			label: fmt.Sprintf("Reopen last build conversation (%s, %s)", a.Adapter.DisplayName(), brief.Ago(a.Now(), prev.LastActivity())),
+			kind:  "reopen",
 			run:   func() (launcher.Outcome, error) { return l.Reopen(prev) },
 		})
 	}
-	items = append(items, menuItem{label: "Talk to the concierge", run: l.Concierge})
-	def := len(items) // the concierge
+	items = append(items, menuItem{label: "Talk to the concierge", kind: "concierge", run: l.Concierge})
+	def := len(items) - 1 // the concierge
 	if b.Mode == "mid_feature" && !b.Empty {
-		def = 1
+		def = 0
 	}
+	return menu{in: in, brief: b, items: items, def: def}, nil
+}
+
+// projectMenu shows the brief, then offers the next session.
+func (a *App) projectMenu(pc *projectCtx) error {
+	mn, err := a.menuFor(pc)
+	if err != nil {
+		return err
+	}
+	brief.Render(a.Out, mn.brief)
+	fmt.Fprintln(a.Out)
+	items, def := mn.items, mn.def+1
 	for i, it := range items {
 		fmt.Fprintf(a.Out, "  %d) %s\n", i+1, it.label)
 	}
