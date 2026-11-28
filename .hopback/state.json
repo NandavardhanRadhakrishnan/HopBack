@@ -1,26 +1,32 @@
 {
   "schema_version": 1,
-  "revision": 8,
-  "updated_at": "2026-11-28T08:37:47.4013538Z",
+  "revision": 10,
+  "updated_at": "2026-11-28T09:06:44.4654439Z",
   "updated_by": {
-    "session": "20261128T082641Z-6b608a",
+    "session": "20261128T085854Z-a624eb",
     "agent": "claude-code"
   },
   "project_status": "active",
-  "mode": "between_features",
-  "bottom_line": "T-1 session checkpoints is merged (PR #3): agents can save a handoff-shaped checkpoint mid-session, and when a session ends without /park the brief and `hopback context` fall back to it, labelled as not a park. Next is T-11 feedback records.",
-  "recommended_next": {
+  "mode": "mid_feature",
+  "bottom_line": "T-11 feedback records is built and tested on branch feat/feedback-records (uncommitted): bugs, requests and questions from the developer are now F-n records with a lifecycle, linked to tasks and decisions. It needs a commit and PR.",
+  "current_feature": {
     "task_id": "T-11",
-    "reason": "Sequenced after T-10 and T-1 (2026-11-28 concierge); D-2 resolved to option A (F-n feedback records)."
+    "why": "Developer feedback was being misfiled as tasks; questions and the about-link were lost (D-2).",
+    "stopped_at": "Core ops, CLI, batch, context, brief, HOPBACK.md v5 and design doc done; go test/vet pass; uncommitted on feat/feedback-records.",
+    "next_step": "Commit and open a PR once the developer agrees, then mark T-11 completed after merge."
+  },
+  "recommended_next": {
+    "task_id": "T-9",
+    "reason": "Queued right after T-11 at the developer's request (high priority)."
   },
   "alternatives": [
     {
       "task_id": "T-13",
-      "reason": "Small follow-up: next set --alt only accepts task IDs, so open decisions can't be listed as alternatives."
+      "reason": "Small fix: next set --alt accepts only task IDs."
     },
     {
       "task_id": "T-2",
-      "reason": "Unblocked by T-1: recover sessions that ended without /park, building on checkpoints."
+      "reason": "Unblocked by T-1: recover sessions that ended without /park."
     }
   ]
 }

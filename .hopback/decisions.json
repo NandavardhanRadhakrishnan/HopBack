@@ -52,6 +52,30 @@
       "decided_at": "2026-11-28T08:11:00.3668014Z",
       "source_session": "20261106T184149Z-7c41d6",
       "recorded_by": "claude-code"
+    },
+    {
+      "id": "D-3",
+      "title": "Sequencing after T-1: T-11 next, then T-9 TUI",
+      "status": "decided",
+      "context": "2026-11-28 concierge after T-1 merged. The open question of where T-9 should sit (raised two sessions earlier) was answered.",
+      "decision": "Build T-11 (feedback records) next, then T-9 (interactive TUI) at high priority. T-13 and T-2 come after those.",
+      "rationale": "Developer's choice. T-11 is already designed (D-2 option A); the developer wants the TUI sooner than its old low/rank-12 placement.",
+      "created_at": "2026-11-28T08:57:01.2559221Z",
+      "decided_at": "2026-11-28T08:57:01.2559221Z",
+      "source_session": "20261128T085602Z-8ba799",
+      "recorded_by": "claude-code"
+    },
+    {
+      "id": "D-4",
+      "title": "Feedback record semantics (T-11)",
+      "status": "decided",
+      "context": "Details left open by D-2.",
+      "decision": "Statuses raised/answered/accepted/converted/dismissed; only raised is open. answered = developer question answered (answer stored); accepted = bug/request handled without a new record; converted = became T-n/D-n (links required); dismissed = withdrawn/not a bug/won't act (note). Conversion: task add / decision add --from-feedback F-n (atomic create+link+converted) plus feedback update --converted-to for existing records.",
+      "rationale": "Developer's choices, 2026-11-28 build session. 'dismissed' added to D-2's four so 'not a bug' has an honest closing status.",
+      "created_at": "2026-11-28T09:01:14.0731129Z",
+      "decided_at": "2026-11-28T09:01:14.0731129Z",
+      "source_session": "20261128T085854Z-a624eb",
+      "recorded_by": "claude-code"
     }
   ]
 }
