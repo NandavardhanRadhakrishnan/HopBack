@@ -6,6 +6,10 @@ import "time"
 
 const SchemaVersion = 1
 
+// HumanAgent attributes a write the developer made directly (from the TUI)
+// outside any agent session.
+const HumanAgent = "human"
+
 // Attribution names the session and agent behind a write.
 type Attribution struct {
 	Session string `json:"session"`

@@ -32,6 +32,7 @@ type App struct {
 
 	in      *bufio.Reader // shared reader over In for prompts and stdin input
 	jsonOut bool
+	plain   bool // --plain: the numbered prompts instead of the TUI
 }
 
 // Execute runs hopback with the real environment and returns the exit code.
@@ -63,7 +64,7 @@ func (a *App) Run(args []string) int {
 
 func NewRootCmd(app *App) *cobra.Command {
 	app.in = bufio.NewReader(app.In)
-	app.jsonOut = false
+	app.jsonOut, app.plain = false, false
 	root := &cobra.Command{
 		Use:           "hopback",
 		Short:         "Keep track of where your projects stand across agent sessions",
@@ -75,6 +76,7 @@ func NewRootCmd(app *App) *cobra.Command {
 	root.SetOut(app.Out)
 	root.SetErr(app.Err)
 	root.PersistentFlags().BoolVar(&app.jsonOut, "json", false, "print machine-readable JSON")
+	root.Flags().BoolVar(&app.plain, "plain", false, "use numbered prompts instead of the full-screen interface")
 	addAgentCommands(root, app)
 	addHumanCommands(root, app)
 	return root

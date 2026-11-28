@@ -58,7 +58,8 @@ The MVP replaces the SQLite tier with `~/.hopback/projects.json`; all project da
 - `internal/brief`: the status brief, project summaries, "changes since" lines.
 - `internal/agent`: the `Adapter` interface. `agent/claude` is the only Claude Code code; `agent/agenttest` is a fake adapter for tests.
 - `internal/launcher`: runs build/reopen/concierge sessions as attached child processes and records how they ended.
-- `internal/cli`: cobra commands (agent-facing and human-facing) and the interactive `hopback` loop.
+- `internal/tui`: the Bubble Tea TUI behind `hopback` (picker, brief, backlog/decisions/feedback views, backlog editing). It reads and writes only through a `Source` that `internal/cli` implements with the store ops; human writes use `model.HumanAgent`.
+- `internal/cli`: cobra commands (agent-facing and human-facing), the TUI's `Source`, and the plain numbered-prompt loop (used when stdin/stdout isn't a terminal, or with `--plain`).
 
 Dependency rule: core packages (`model`, `store`, `session`, `brief`, `project`, `registry`, `protocol`) never import `internal/agent/claude` or mention Claude Code. Only `internal/cli` wires the Claude adapter in.
 

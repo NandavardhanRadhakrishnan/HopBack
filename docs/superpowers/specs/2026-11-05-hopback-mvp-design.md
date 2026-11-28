@@ -334,7 +334,7 @@ Exact command names and flag syntax are the builder's call. Command families lik
 - **Checkpoints** (saving a handoff without ending the session).
 - **Driving other agents** (Codex first). They can already read the files and call `hopback`.
 - MCP server.
-- Interactive TUI. Plain numbered prompts for now. A GUI dashboard is not planned.
+- Interactive TUI. Plain numbered prompts for now. A GUI dashboard is not planned. (T-9 added the TUI later: `2026-11-28-tui-design.md`.)
 - Optional milestones and completion percentage.
 - Cross-project concierge ("which project should I pick up today?").
 - Git worktree handling (§14).
