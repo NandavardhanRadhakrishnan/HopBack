@@ -7,10 +7,12 @@ import (
 	"fmt"
 	"os"
 	"sort"
+	"time"
 
 	"github.com/spf13/cobra"
 
 	"github.com/NandavardhanRadhakrishnan/HopBack/internal/model"
+	"github.com/NandavardhanRadhakrishnan/HopBack/internal/session"
 	"github.com/NandavardhanRadhakrishnan/HopBack/internal/store"
 )
 
@@ -32,7 +34,7 @@ func addAgentCommands(root *cobra.Command, a *App) {
 	next := &cobra.Command{Use: "next", Short: "Record the recommended next task"}
 	next.AddCommand(a.nextSetCmd())
 	sess := &cobra.Command{Use: "session", Short: "The current agent session"}
-	sess.AddCommand(a.sessionParkCmd(), a.sessionCurrentCmd())
+	sess.AddCommand(a.sessionParkCmd(), a.sessionCheckpointCmd(), a.sessionCurrentCmd())
 	root.AddCommand(task, decision, arch, review, state, next, a.batchCmd(), sess)
 }
 
@@ -133,9 +135,17 @@ func (a *App) contextCmd() *cobra.Command {
 				}
 				handoff = string(b)
 			}
+			exclude := ""
+			if cur != nil {
+				exclude = cur.ID
+			}
+			checkpoint, err := latestCheckpoint(pc, exclude)
+			if err != nil {
+				return err
+			}
 			return a.printJSON(map[string]any{
 				"project": pc.Store.Project, "state": snap.State, "open_tasks": open, "needs_review": review,
-				"open_decisions": decisions, "latest_handoff": handoff, "current_session": cur,
+				"open_decisions": decisions, "latest_handoff": handoff, "latest_checkpoint": checkpoint, "current_session": cur,
 			})
 		},
 	}
@@ -469,6 +479,72 @@ func (a *App) sessionParkCmd() *cobra.Command {
 		},
 	}
 	cmd.Flags().StringVar(&file, "handoff-file", "", "handoff Markdown file (- for stdin)")
+	cmd.MarkFlagRequired("handoff-file")
+	return cmd
+}
+
+// checkpointView is the latest_checkpoint entry of `hopback context`.
+type checkpointView struct {
+	Session       string              `json:"session"`
+	SessionStatus model.SessionStatus `json:"session_status"`
+	Agent         string              `json:"agent"`
+	At            time.Time           `json:"at"`
+	File          string              `json:"file"`
+	Content       string              `json:"content"`
+}
+
+// latestCheckpoint is the newest checkpoint of a build session other than
+// exclude, when it is newer than every park; else nil.
+func latestCheckpoint(pc *projectCtx, exclude string) (*checkpointView, error) {
+	all, err := pc.Sessions.List()
+	if err != nil {
+		return nil, err
+	}
+	s, cp := session.LatestCheckpoint(all, exclude)
+	if cp == nil {
+		return nil, nil
+	}
+	b, err := os.ReadFile(pc.Store.Path(cp.File))
+	if err != nil {
+		return nil, err
+	}
+	return &checkpointView{Session: s.ID, SessionStatus: s.Status, Agent: s.Agent, At: cp.At, File: cp.File, Content: string(b)}, nil
+}
+
+func (a *App) sessionCheckpointCmd() *cobra.Command {
+	var file string
+	cmd := &cobra.Command{
+		Use:   "checkpoint",
+		Short: "Save a handoff-shaped checkpoint without ending the current session",
+		Args:  cobra.NoArgs,
+		RunE: func(cmd *cobra.Command, args []string) error {
+			pc, err := a.open("")
+			if err != nil {
+				return err
+			}
+			b, err := a.readInput(file)
+			if err != nil {
+				return err
+			}
+			_, cur, err := pc.Sessions.Current()
+			if err != nil {
+				return err
+			}
+			if cur == nil {
+				return &store.ValidationError{Msg: "checkpoint not saved: Hopback can't tell which session this is (no HOPBACK_SESSION and no agent session ID in the environment)"}
+			}
+			cp, err := pc.Sessions.Checkpoint(cur.ID, b)
+			if err != nil {
+				return err
+			}
+			if a.jsonOut {
+				return a.printJSON(map[string]any{"ok": true, "session": cur.ID, "checkpoint": cp.File})
+			}
+			_, err = fmt.Fprintf(a.Out, "Checkpoint saved (%s). The session is still active, not parked.\n", cp.File)
+			return err
+		},
+	}
+	cmd.Flags().StringVar(&file, "handoff-file", "", "checkpoint Markdown file, same sections as a handoff (- for stdin)")
 	cmd.MarkFlagRequired("handoff-file")
 	return cmd
 }

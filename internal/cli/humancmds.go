@@ -46,8 +46,20 @@ func (a *App) briefInput(pc *projectCtx) (brief.Input, error) {
 	if err != nil {
 		return brief.Input{}, err
 	}
-	return brief.Input{Project: pc.Store.Project, Snapshot: snap, Sessions: sessions, Now: a.Now(),
-		AgentNames: map[string]string{a.Adapter.Name(): a.Adapter.DisplayName()}}, nil
+	in := brief.Input{Project: pc.Store.Project, Snapshot: snap, Sessions: sessions, Now: a.Now(),
+		AgentNames: map[string]string{a.Adapter.Name(): a.Adapter.DisplayName()}}
+	cv, err := latestCheckpoint(pc, "")
+	if err != nil {
+		return brief.Input{}, err
+	}
+	if cv != nil {
+		for _, s := range sessions {
+			if s.ID == cv.Session {
+				in.Checkpoint = &brief.Checkpoint{Session: s, At: cv.At, Content: cv.Content}
+			}
+		}
+	}
+	return in, nil
 }
 
 func (a *App) launcherFor(pc *projectCtx) *launcher.Launcher {

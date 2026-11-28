@@ -122,12 +122,33 @@ type Session struct {
 	EndedAt         *time.Time    `json:"ended_at,omitempty"`
 	ParkedAt        *time.Time    `json:"parked_at,omitempty"`
 	Handoff         string        `json:"handoff,omitempty"`
+	Checkpoints     []Checkpoint  `json:"checkpoints,omitempty"`
 }
 
-// LastActivity is the latest of the session's start, park and end times.
+// Checkpoint is a handoff-shaped snapshot saved mid-session. It never parks
+// the session; it is the resume point if the session ends without a park.
+type Checkpoint struct {
+	At   time.Time `json:"at"`
+	File string    `json:"file"`
+}
+
+// LastCheckpoint is the session's most recent checkpoint, or nil.
+func (s Session) LastCheckpoint() *Checkpoint {
+	if len(s.Checkpoints) == 0 {
+		return nil
+	}
+	return &s.Checkpoints[len(s.Checkpoints)-1]
+}
+
+// LastActivity is the latest of the session's start, park, end and last
+// checkpoint times.
 func (s Session) LastActivity() time.Time {
 	t := s.StartedAt
-	for _, p := range []*time.Time{s.ParkedAt, s.EndedAt} {
+	var cp *time.Time
+	if c := s.LastCheckpoint(); c != nil {
+		cp = &c.At
+	}
+	for _, p := range []*time.Time{s.ParkedAt, s.EndedAt, cp} {
 		if p != nil && p.After(t) {
 			t = *p
 		}

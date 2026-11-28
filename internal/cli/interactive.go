@@ -160,6 +160,10 @@ func (a *App) afterSession(pc *projectCtx, out launcher.Outcome, err error) erro
 				return nil
 			}
 			out, err = l.Concierge()
+		case out.Session.Role == "build" && out.Session.LastCheckpoint() != nil:
+			cp := out.Session.LastCheckpoint()
+			fmt.Fprintf(a.Out, "Session ended without a handoff. Its last checkpoint (%s, saved %s) is kept for the next session. Type /park before closing to leave a full handoff.\n", cp.File, brief.Ago(a.Now(), cp.At))
+			return nil
 		case out.Session.Role == "build":
 			fmt.Fprintln(a.Out, "Session ended without a handoff. Next time, type /park before closing so the next session knows where you stopped.")
 			return nil
