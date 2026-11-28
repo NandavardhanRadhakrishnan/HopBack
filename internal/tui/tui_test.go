@@ -9,6 +9,7 @@ import (
 	"time"
 
 	tea "github.com/charmbracelet/bubbletea"
+	"github.com/charmbracelet/x/ansi"
 
 	"github.com/NandavardhanRadhakrishnan/HopBack/internal/model"
 	"github.com/NandavardhanRadhakrishnan/HopBack/internal/project"
@@ -372,5 +373,18 @@ func TestIcons_ASCIIHasNoSymbols(t *testing.T) {
 	}
 	if ParseIcons("") != IconsNerd || ParseIcons(" Unicode ") != IconsUnicode || ParseIcons("bogus") != IconsNerd {
 		t.Fatal("ParseIcons")
+	}
+}
+
+func TestWordmark_RowsAreFullWidth(t *testing.T) {
+	for i, row := range wordmark {
+		if n := len([]rune(row)); n != wordmarkWidth {
+			t.Fatalf("row %d is %d cells, want %d", i, n, wordmarkWidth)
+		}
+	}
+	for i, row := range renderWordmark() {
+		if got := ansi.Strip(row); got != wordmark[i] {
+			t.Fatalf("rendered row %d = %q, want %q", i, got, wordmark[i])
+		}
 	}
 }

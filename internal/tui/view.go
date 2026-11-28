@@ -157,7 +157,7 @@ func (m *Model) footer(status string, isErr bool, hints []hint) []string {
 
 func (m *Model) viewPicker() []string {
 	var lines []string
-	big := m.height >= 16 && m.width >= 40
+	big := m.height >= 16 && m.width >= wordmarkWidth+2
 	if big {
 		lines = append(lines, "")
 		for _, l := range renderWordmark() {

@@ -10,11 +10,11 @@ import (
 // Colour is kept for state; everything else stays quiet. Each colour has a
 // light-background and a dark-background variant.
 var (
-	cMoss   = lipgloss.AdaptiveColor{Light: "#3F7D2A", Dark: "#7FB069"} // accent, selection, active
+	cMoss   = lipgloss.AdaptiveColor{Light: "#3D7A24", Dark: "#7FB069"} // accent, selection, active
 	cDone   = lipgloss.AdaptiveColor{Light: "#4F7A3A", Dark: "#6A9955"} // completed
-	cOchre  = lipgloss.AdaptiveColor{Light: "#9A6A0C", Dark: "#D9A441"} // in progress, grabbed
+	cOchre  = lipgloss.AdaptiveColor{Light: "#A16600", Dark: "#D9A441"} // in progress, grabbed
 	cRust   = lipgloss.AdaptiveColor{Light: "#A33A25", Dark: "#C2553D"} // blocked, errors
-	cSignal = lipgloss.AdaptiveColor{Light: "#C2610A", Dark: "#F08A24"} // needs review, only
+	cSignal = lipgloss.AdaptiveColor{Light: "#C25A00", Dark: "#F08A24"} // needs review, only
 	cSlate  = lipgloss.AdaptiveColor{Light: "#5B6B78", Dark: "#8A99A6"} // idea, muted text
 	cBlue   = lipgloss.AdaptiveColor{Light: "#4D6A8F", Dark: "#8FA6C4"} // planned
 	cLine   = lipgloss.AdaptiveColor{Light: "#C5CDD4", Dark: "#3E4850"} // rules and borders
@@ -157,32 +157,51 @@ func (m *Model) priorityLabel(p string) string {
 
 func (m *Model) kindLabel(t string) string { return m.labelled(typeGlyph[t], t, nil) }
 
-// wordmark is the picker's block-letter HOPBACK, shaded moss to ochre.
-var wordmark = [3]string{
-	"╻ ╻┏━┓┏━┓┏┓ ┏━┓┏━╸╻┏ ",
-	"┣━┫┃ ┃┣━┛┣┻┓┣━┫┃  ┣┻┓",
-	"╹ ╹┗━┛╹  ┗━┛╹ ╹┗━╸╹ ╹",
+// wordmark is the picker's lowercase "hopback" in half-block letters, with a
+// dotted hop line running from the k back to the h (designed in Claude
+// Design, T-14). Every glyph is one cell; each row is wordmarkWidth cells,
+// trailing spaces included.
+var wordmark = [4]string{
+	"╭┄┄┄┄┄┄┄┄<┄┄┄┄┄┄┄┄<┄┄┄┄┄┄┄┄<┄┄┄┄┄┄┄┄╮    ",
+	"█                 █                 █    ",
+	"█▀▀▀▄ ▄▀▀▀▄ █▀▀▀▄ █▀▀▀▄ ▄▀▀▀█ ▄▀▀▀▀ █▄▄▀ ",
+	"█   █ ▀▄▄▄▀ █▀▀▀  █▄▄▄▀ ▀▄▄▄█ ▀▄▄▄▄ █  ▀▄",
 }
 
-var wordmarkShades = []lipgloss.AdaptiveColor{
-	{Light: "#3F7D2A", Dark: "#7FB069"},
-	{Light: "#4F7F24", Dark: "#93B262"},
-	{Light: "#64801F", Dark: "#A6B05A"},
-	{Light: "#7A7D18", Dark: "#B9AD52"},
-	{Light: "#8A7712", Dark: "#C8AA4A"},
-	{Light: "#94700F", Dark: "#D3A745"},
-	{Light: "#9A6A0C", Dark: "#D9A441"},
+const wordmarkWidth = 41
+
+// wordmarkBands colours one letter and the gap after it (6 columns) each,
+// h o p b a c k. Dark steps moss to ochre in OKLab; light splits "hop"
+// moss and "back" ochre.
+var wordmarkBands = [7]lipgloss.AdaptiveColor{
+	{Dark: "#7FB069", Light: "#3D7A24"},
+	{Dark: "#91AF64", Light: "#3D7A24"},
+	{Dark: "#A1AD5E", Light: "#3D7A24"},
+	{Dark: "#B0AB58", Light: "#A16600"},
+	{Dark: "#BEA951", Light: "#A16600"},
+	{Dark: "#CCA749", Light: "#A16600"},
+	{Dark: "#D9A441", Light: "#A16600"},
 }
 
+// renderWordmark styles runs of same-band cells; spaces stay unstyled.
 func renderWordmark() []string {
+	band := func(col int) int { return min(col/6, len(wordmarkBands)-1) }
 	var out []string
 	for _, row := range wordmark {
-		r := []rune(row)
+		cells := []rune(row)
 		var b strings.Builder
-		for i := 0; i < len(r); i += 3 {
-			end := min(i+3, len(r))
-			shade := wordmarkShades[min(i/3, len(wordmarkShades)-1)]
-			b.WriteString(lipgloss.NewStyle().Foreground(shade).Bold(true).Render(string(r[i:end])))
+		for start := 0; start < len(cells); {
+			if cells[start] == ' ' {
+				b.WriteRune(' ')
+				start++
+				continue
+			}
+			end := start
+			for end < len(cells) && cells[end] != ' ' && band(end) == band(start) {
+				end++
+			}
+			b.WriteString(lipgloss.NewStyle().Foreground(wordmarkBands[band(start)]).Render(string(cells[start:end])))
+			start = end
 		}
 		out = append(out, b.String())
 	}
