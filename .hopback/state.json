@@ -1,32 +1,28 @@
 {
   "schema_version": 1,
-  "revision": 15,
-  "updated_at": "2026-11-28T11:25:27.8875059Z",
+  "revision": 17,
+  "updated_at": "2026-11-28T11:34:54.4849935Z",
   "updated_by": {
-    "session": "20261128T091624Z-743e26",
+    "session": "20261128T112913Z-20be23",
     "agent": "claude-code"
   },
   "project_status": "active",
   "mode": "mid_feature",
-  "bottom_line": "The T-9 interactive TUI is done and in a PR from feat/tui: picker, brief, backlog/decisions/feedback views, backlog editing, restyled (D-7) with the Claude Design wordmark (T-14). It merges once you've reviewed it.",
+  "bottom_line": "T-13 is built on branch feat/next-alt-decisions: next-set alternatives can now name open decisions (decision_id), and the brief lists alternatives under RECOMMENDED NEXT. Tests pass; it is not yet committed.",
   "current_feature": {
-    "task_id": "T-9",
-    "why": "Every session opens on the hopback screen; D-5 chose full scope (views plus backlog editing).",
-    "stopped_at": "PR opened from feat/tui; developer approved the look.",
-    "next_step": "Merge the PR, mark T-9 completed, rebuild bin/hopback.exe from main."
+    "task_id": "T-13",
+    "why": "A concierge couldn't list an open decision or brainstorm as an alternative, so the next session lost it.",
+    "stopped_at": "Code, tests, HOPBACK.md v6, spec and the binary are done; nothing committed.",
+    "next_step": "Developer reviews; then commit, open a PR, merge, mark T-13 completed."
   },
   "recommended_next": {
-    "task_id": "T-9",
-    "reason": "Merge the open PR."
+    "task_id": "T-13",
+    "reason": "Finish: commit and PR the built change."
   },
   "alternatives": [
     {
-      "task_id": "T-13",
-      "reason": "Small fix: next set --alt accepts only task IDs."
-    },
-    {
       "task_id": "T-2",
-      "reason": "Recover sessions that ended without /park."
+      "reason": "Recover sessions that ended without /park; the biggest reliability gain."
     }
   ]
 }

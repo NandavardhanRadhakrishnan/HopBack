@@ -7,17 +7,10 @@
   "native_session_id": "918cfeaa-c16b-4df6-8261-f74952c309b6",
   "name": "hopback build: T-9 Interactive TUI",
   "objective_task_id": "T-9",
-  "status": "active",
+  "status": "parked",
   "launched": true,
   "started_at": "2026-11-28T09:16:24.5492504Z",
-  "checkpoints": [
-    {
-      "at": "2026-11-28T09:29:39.6518166Z",
-      "file": "sessions/20261128T091624Z-743e26.checkpoint-1.md"
-    },
-    {
-      "at": "2026-11-28T09:51:13.2499467Z",
-      "file": "sessions/20261128T091624Z-743e26.checkpoint-2.md"
-    }
-  ]
+  "ended_at": "2026-11-28T11:28:38.894824Z",
+  "parked_at": "2026-11-28T11:28:02.2266231Z",
+  "handoff": "sessions/20261128T091624Z-743e26.md"
 }

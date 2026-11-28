@@ -89,10 +89,21 @@ type CurrentFeature struct {
 	NextStep  string `json:"next_step"`
 }
 
-// Pick is a recommended task with the reason for it.
+// Pick is a recommended task, or an alternative, with the reason for it.
+// The recommended next is always a task. An alternative names exactly one of
+// a task (TaskID) or a decision to settle (DecisionID).
 type Pick struct {
-	TaskID string `json:"task_id"`
-	Reason string `json:"reason"`
+	TaskID     string `json:"task_id,omitempty"`
+	DecisionID string `json:"decision_id,omitempty"`
+	Reason     string `json:"reason"`
+}
+
+// Ref is the ID the pick names: its task, or else its decision.
+func (p Pick) Ref() string {
+	if p.TaskID != "" {
+		return p.TaskID
+	}
+	return p.DecisionID
 }
 
 // State is the latest agent-written project status, the brief's source.

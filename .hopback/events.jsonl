@@ -82,3 +82,12 @@
 {"id":"20261128T111817Z-f559e4","ts":"2026-11-28T11:18:17.4821155Z","type":"task_updated","session":"20261128T091624Z-743e26","agent":"claude-code","data":{"changes":["description"],"task_id":"T-14"}}
 {"id":"20261128T112527Z-cb78e6","ts":"2026-11-28T11:25:27.6099611Z","type":"task_updated","session":"20261128T091624Z-743e26","agent":"claude-code","data":{"changes":["status"],"task_id":"T-14"}}
 {"id":"20261128T112527Z-2972e5","ts":"2026-11-28T11:25:27.8875059Z","type":"state_updated","session":"20261128T091624Z-743e26","agent":"claude-code","data":{"revision":15}}
+{"id":"20261128T112554Z-2341ff","ts":"2026-11-28T11:25:54.6597462Z","type":"session_checkpointed","session":"20261128T091624Z-743e26","agent":"claude-code","data":{"checkpoint":"sessions/20261128T091624Z-743e26.checkpoint-3.md"}}
+{"id":"20261128T112702Z-a9fb68","ts":"2026-11-28T11:27:02.9833094Z","type":"task_updated","session":"20261128T091624Z-743e26","agent":"claude-code","data":{"changes":["status"],"task_id":"T-9"}}
+{"id":"20261128T112728Z-c5a869","ts":"2026-11-28T11:27:28.9346375Z","type":"state_updated","session":"20261128T091624Z-743e26","agent":"claude-code","data":{"revision":16}}
+{"id":"20261128T112802Z-715d0c","ts":"2026-11-28T11:28:02.231848Z","type":"session_parked","session":"20261128T091624Z-743e26","agent":"claude-code","data":{"handoff":"sessions/20261128T091624Z-743e26.md"}}
+{"id":"20261128T112913Z-49ea62","ts":"2026-11-28T11:29:13.464546Z","type":"session_started","session":"20261128T112913Z-20be23","agent":"claude-code","data":{"launched":true,"role":"build","task_id":"T-13"}}
+{"id":"20261128T113138Z-2db48e","ts":"2026-11-28T11:31:38.2556302Z","type":"decision_recorded","session":"20261128T112913Z-20be23","agent":"claude-code","data":{"decision_id":"D-8","status":"decided","title":"T-13: how should next-set alternatives cover decisions?"}}
+{"id":"20261128T113138Z-e6f644","ts":"2026-11-28T11:31:38.2556302Z","type":"task_updated","session":"20261128T112913Z-20be23","agent":"claude-code","data":{"changes":["status"],"task_id":"T-13"}}
+{"id":"20261128T113454Z-efec48","ts":"2026-11-28T11:34:54.4849935Z","type":"state_updated","session":"20261128T112913Z-20be23","agent":"claude-code","data":{"revision":17}}
+{"id":"20261128T113454Z-446c40","ts":"2026-11-28T11:34:54.5936004Z","type":"session_checkpointed","session":"20261128T112913Z-20be23","agent":"claude-code","data":{"checkpoint":"sessions/20261128T112913Z-20be23.checkpoint-1.md"}}

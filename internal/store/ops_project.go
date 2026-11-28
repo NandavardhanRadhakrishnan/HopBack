@@ -17,10 +17,33 @@ func (tx *Tx) decision(id string) (*model.Decision, error) {
 	return nil, invalid("unknown decision %s", id)
 }
 
-func checkPicks(tx *Tx, picks ...model.Pick) error {
-	for _, p := range picks {
-		if _, err := tx.Task(p.TaskID); err != nil {
-			return err
+// checkNext validates the recommended next, which must be a task: a build
+// session is started on it.
+func checkNext(tx *Tx, id string) error {
+	if strings.HasPrefix(id, "D-") {
+		return invalid("the recommended next must be a task; list decision %s as an alternative instead", id)
+	}
+	_, err := tx.Task(id)
+	return err
+}
+
+// checkAlternatives validates alternatives, each naming exactly one existing
+// task or decision.
+func checkAlternatives(tx *Tx, alts []model.Pick) error {
+	for _, p := range alts {
+		switch {
+		case p.TaskID != "" && p.DecisionID != "":
+			return invalid("alternative names both %s and %s; give one task_id or one decision_id", p.TaskID, p.DecisionID)
+		case p.TaskID != "":
+			if _, err := tx.Task(p.TaskID); err != nil {
+				return err
+			}
+		case p.DecisionID != "":
+			if _, err := tx.decision(p.DecisionID); err != nil {
+				return err
+			}
+		default:
+			return invalid("alternative needs a task_id or a decision_id")
 		}
 	}
 	return nil
@@ -221,12 +244,15 @@ func (op StateSet) Apply(tx *Tx) error {
 			return err
 		}
 	}
-	if in.RecommendedNext != nil {
-		if err := checkPicks(tx, *in.RecommendedNext); err != nil {
+	if p := in.RecommendedNext; p != nil {
+		if p.DecisionID != "" {
+			return invalid("the recommended next must be a task; list decision %s as an alternative instead", p.DecisionID)
+		}
+		if err := checkNext(tx, p.TaskID); err != nil {
 			return err
 		}
 	}
-	if err := checkPicks(tx, in.Alternatives...); err != nil {
+	if err := checkAlternatives(tx, in.Alternatives); err != nil {
 		return err
 	}
 	status := cur.ProjectStatus
@@ -247,7 +273,8 @@ func (op StateSet) Apply(tx *Tx) error {
 	return nil
 }
 
-// NextSet records the recommended next task and alternatives.
+// NextSet records the recommended next task and alternatives (tasks or
+// decisions).
 type NextSet struct {
 	TaskID       string       `json:"task_id"`
 	Reason       string       `json:"reason"`
@@ -255,13 +282,13 @@ type NextSet struct {
 }
 
 func (op NextSet) Apply(tx *Tx) error {
-	if _, err := tx.Task(op.TaskID); err != nil {
+	if err := checkNext(tx, op.TaskID); err != nil {
 		return err
 	}
 	if strings.TrimSpace(op.Reason) == "" {
 		return invalid("reason is required")
 	}
-	if err := checkPicks(tx, op.Alternatives...); err != nil {
+	if err := checkAlternatives(tx, op.Alternatives); err != nil {
 		return err
 	}
 	now, by := tx.Now, tx.Attr

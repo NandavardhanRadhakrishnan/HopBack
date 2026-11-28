@@ -186,3 +186,15 @@ func TestChangesSince_Feedback(t *testing.T) {
 		t.Fatal(got)
 	}
 }
+
+func TestRender_Alternatives(t *testing.T) {
+	in := midFeatureInput()
+	in.Snapshot.State.Alternatives = []model.Pick{{TaskID: "T-9", Reason: "smaller"}, {DecisionID: "D-4", Reason: "decide storage first"}}
+	var buf bytes.Buffer
+	Render(&buf, Build(in))
+	want := "RECOMMENDED NEXT\n  T-12  Build the diff view: compare before restoring\n  Alternatives:\n    T-9   Sharing API: smaller\n" +
+		"    D-4   Store full revisions or only diffs?: decide storage first\n\n"
+	if !strings.Contains(buf.String(), want) {
+		t.Fatalf("got:\n%s\nwant to contain:\n%s", buf.String(), want)
+	}
+}

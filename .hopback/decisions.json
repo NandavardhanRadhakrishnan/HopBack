@@ -122,6 +122,32 @@
       "decided_at": "2026-11-28T09:43:35.7318216Z",
       "source_session": "20261128T091624Z-743e26",
       "recorded_by": "claude-code"
+    },
+    {
+      "id": "D-8",
+      "title": "T-13: how should next-set alternatives cover decisions?",
+      "status": "decided",
+      "context": "next set --alt and state alternatives accepted only task IDs, so an open decision (e.g. D-15 on another project) could not be listed as an alternative, and alternatives were not shown in the brief at all.",
+      "options": [
+        {
+          "name": "Accept D-n in alternatives",
+          "tradeoffs": "Pick gains decision_id; schema change, backward compatible"
+        },
+        {
+          "name": "Docs only: brainstorms as tasks",
+          "tradeoffs": "no code; decisions still can't be alternatives"
+        },
+        {
+          "name": "Both",
+          "tradeoffs": "most guidance, most change"
+        }
+      ],
+      "decision": "Accept D-n in alternatives; recommended next stays task-only; list alternatives in the brief under RECOMMENDED NEXT",
+      "rationale": "Developer's choice (2026-11-28). A build session needs a task, so only alternatives widen.",
+      "created_at": "2026-11-28T11:31:38.2556302Z",
+      "decided_at": "2026-11-28T11:31:38.2556302Z",
+      "source_session": "20261128T112913Z-20be23",
+      "recorded_by": "claude-code"
     }
   ]
 }

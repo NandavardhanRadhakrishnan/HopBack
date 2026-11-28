@@ -39,6 +39,7 @@ type Brief struct {
 	NeedsDecision                               []string
 	OpenFeedback                                []string
 	RecommendedNext                             string
+	Alternatives                                []string
 	Why, StoppedAt, NextStep                    string
 	RecentlyDone                                []string
 	StillLeft                                   string
@@ -76,6 +77,15 @@ func title(items []model.Task, id string) string {
 	for _, t := range items {
 		if t.ID == id {
 			return t.Title
+		}
+	}
+	return ""
+}
+
+func decisionTitle(items []model.Decision, id string) string {
+	for _, d := range items {
+		if d.ID == id {
+			return d.Title
 		}
 	}
 	return ""
@@ -131,6 +141,13 @@ func Build(in Input) Brief {
 	}
 	if p := snap.State.RecommendedNext; p != nil {
 		b.RecommendedNext = fmt.Sprintf("%-6s%s: %s", p.TaskID, title(tasks, p.TaskID), p.Reason)
+	}
+	for _, p := range snap.State.Alternatives {
+		name := title(tasks, p.TaskID)
+		if p.DecisionID != "" {
+			name = decisionTitle(snap.Decisions.Items, p.DecisionID)
+		}
+		b.Alternatives = append(b.Alternatives, fmt.Sprintf("%-6s%s: %s", p.Ref(), name, p.Reason))
 	}
 	if cf := snap.State.CurrentFeature; cf != nil {
 		b.Why, b.StoppedAt, b.NextStep = cf.Why, cf.StoppedAt, cf.NextStep
@@ -242,7 +259,14 @@ func Render(w io.Writer, b Brief) {
 	section(w, "BOTTOM LINE", b.BottomLine)
 	section(w, "NEEDS YOUR DECISION", b.NeedsDecision...)
 	section(w, "OPEN FEEDBACK", b.OpenFeedback...)
-	section(w, "RECOMMENDED NEXT", b.RecommendedNext)
+	next := []string{b.RecommendedNext}
+	if len(b.Alternatives) > 0 {
+		next = append(next, "Alternatives:")
+		for _, a := range b.Alternatives {
+			next = append(next, "  "+a)
+		}
+	}
+	section(w, "RECOMMENDED NEXT", next...)
 	checkpoint()
 	if b.Mode == "mid_feature" {
 		section(w, "BACKGROUND", labeled(13, "Why:", b.Why), labeled(13, "Stopped at:", b.StoppedAt), labeled(13, "Next step:", b.NextStep))

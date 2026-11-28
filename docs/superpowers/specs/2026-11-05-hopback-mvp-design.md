@@ -126,7 +126,7 @@ The latest agent-written status, in `state.json`. Fields:
 - `current_feature` (when mid-feature): task ID, why, where it stopped, next step.
 - `blockers`.
 - `recommended_next`: a task ID plus the reason.
-- `alternatives`: two or three task IDs, each with a reason.
+- `alternatives`: two or three picks, each with a reason. A pick names one task (`task_id`) or one decision to settle (`decision_id`); the recommended next is always a task (T-13).
 - `project_status`: `active | paused | blocked | completed | archived`.
 - `revision`, `updated_at`, `updated_by` (session and agent).
 
