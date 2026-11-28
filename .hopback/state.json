@@ -1,14 +1,14 @@
 {
   "schema_version": 1,
-  "revision": 7,
-  "updated_at": "2026-11-28T08:35:15.8775953Z",
+  "revision": 8,
+  "updated_at": "2026-11-28T08:37:47.4013538Z",
   "updated_by": {
     "session": "20261128T082641Z-6b608a",
     "agent": "claude-code"
   },
   "project_status": "active",
   "mode": "between_features",
-  "bottom_line": "T-1 session checkpoints is done and up for review as a PR (not merged yet): agents can save a handoff-shaped checkpoint mid-session, and when a session ends without /park the brief and `hopback context` fall back to it, labelled as not a park. Next is T-11 feedback records.",
+  "bottom_line": "T-1 session checkpoints is merged (PR #3): agents can save a handoff-shaped checkpoint mid-session, and when a session ends without /park the brief and `hopback context` fall back to it, labelled as not a park. Next is T-11 feedback records.",
   "recommended_next": {
     "task_id": "T-11",
     "reason": "Sequenced after T-10 and T-1 (2026-11-28 concierge); D-2 resolved to option A (F-n feedback records)."

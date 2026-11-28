@@ -43,3 +43,5 @@
 {"id":"20261128T083248Z-587477","ts":"2026-11-28T08:32:48.4594638Z","type":"session_checkpointed","session":"20261128T082641Z-6b608a","agent":"claude-code","data":{"checkpoint":"sessions/20261128T082641Z-6b608a.checkpoint-1.md"}}
 {"id":"20261128T083504Z-ab8860","ts":"2026-11-28T08:35:04.3446358Z","type":"task_updated","session":"20261128T082641Z-6b608a","agent":"claude-code","data":{"changes":["status"],"task_id":"T-1"}}
 {"id":"20261128T083515Z-fe8225","ts":"2026-11-28T08:35:15.8775953Z","type":"state_updated","session":"20261128T082641Z-6b608a","agent":"claude-code","data":{"revision":7}}
+{"id":"20261128T083747Z-3d1548","ts":"2026-11-28T08:37:47.4013538Z","type":"state_updated","session":"20261128T082641Z-6b608a","agent":"claude-code","data":{"revision":8}}
+{"id":"20261128T083747Z-173180","ts":"2026-11-28T08:37:47.5584671Z","type":"session_parked","session":"20261128T082641Z-6b608a","agent":"claude-code","data":{"handoff":"sessions/20261128T082641Z-6b608a.md"}}
