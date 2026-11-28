@@ -30,6 +30,17 @@ func headings(handoff []byte) map[string]bool {
 	return found
 }
 
+func missingSections(handoff []byte) []string {
+	var missing []string
+	have := headings(handoff)
+	for _, sec := range RequiredSections {
+		if !have[strings.ToLower(sec)] {
+			missing = append(missing, "handoff section: "+sec)
+		}
+	}
+	return missing
+}
+
 // Park validates the handoff and the session's state update, then marks the
 // session parked. On any failure nothing is written and the session keeps its status.
 func (m *Manager) Park(sessionID string, handoff []byte) error {
@@ -44,13 +55,7 @@ func (m *Manager) Park(sessionID string, handoff []byte) error {
 		if s.Status != "active" && s.Status != "interrupted" && s.Status != "parked" {
 			return &store.ValidationError{Msg: "session " + sessionID + " is " + string(s.Status) + " and can't be parked"}
 		}
-		var missing []string
-		have := headings(handoff)
-		for _, sec := range RequiredSections {
-			if !have[strings.ToLower(sec)] {
-				missing = append(missing, "handoff section: "+sec)
-			}
-		}
+		missing := missingSections(handoff)
 		snap, err := m.Store.Load()
 		if err != nil {
 			return err

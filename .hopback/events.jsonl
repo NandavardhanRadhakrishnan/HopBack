@@ -35,3 +35,11 @@
 {"id":"20261128T081342Z-98cf06","ts":"2026-11-28T08:13:42.4793222Z","type":"task_updated","session":"20261128T081323Z-748069","agent":"claude-code","data":{"changes":["status"],"task_id":"T-10"}}
 {"id":"20261128T081631Z-96b7f2","ts":"2026-11-28T08:16:31.0685131Z","type":"task_updated","session":"20261128T081323Z-748069","agent":"claude-code","data":{"changes":["status"],"task_id":"T-10"}}
 {"id":"20261128T081747Z-47ba3f","ts":"2026-11-28T08:17:47.1864357Z","type":"session_ended_without_handoff","session":"20261128T081323Z-748069","agent":"claude-code"}
+{"id":"20261128T082500Z-bb2ab0","ts":"2026-11-28T08:25:00.7230231Z","type":"session_revived","session":"20261128T081323Z-748069","agent":"claude-code"}
+{"id":"20261128T082500Z-e75b87","ts":"2026-11-28T08:25:00.7259255Z","type":"state_updated","session":"20261128T081323Z-748069","agent":"claude-code","data":{"revision":6}}
+{"id":"20261128T082500Z-a30e80","ts":"2026-11-28T08:25:00.8396908Z","type":"session_parked","session":"20261128T081323Z-748069","agent":"claude-code","data":{"handoff":"sessions/20261128T081323Z-748069.md"}}
+{"id":"20261128T082641Z-50bac0","ts":"2026-11-28T08:26:41.4358965Z","type":"session_started","session":"20261128T082641Z-6b608a","agent":"claude-code","data":{"launched":true,"role":"build","task_id":"T-1"}}
+{"id":"20261128T082702Z-620149","ts":"2026-11-28T08:27:02.7308022Z","type":"task_updated","session":"20261128T082641Z-6b608a","agent":"claude-code","data":{"changes":["status"],"task_id":"T-1"}}
+{"id":"20261128T083248Z-587477","ts":"2026-11-28T08:32:48.4594638Z","type":"session_checkpointed","session":"20261128T082641Z-6b608a","agent":"claude-code","data":{"checkpoint":"sessions/20261128T082641Z-6b608a.checkpoint-1.md"}}
+{"id":"20261128T083504Z-ab8860","ts":"2026-11-28T08:35:04.3446358Z","type":"task_updated","session":"20261128T082641Z-6b608a","agent":"claude-code","data":{"changes":["status"],"task_id":"T-1"}}
+{"id":"20261128T083515Z-fe8225","ts":"2026-11-28T08:35:15.8775953Z","type":"state_updated","session":"20261128T082641Z-6b608a","agent":"claude-code","data":{"revision":7}}

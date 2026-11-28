@@ -19,6 +19,16 @@ type Input struct {
 	Sessions   []model.Session
 	Now        time.Time
 	AgentNames map[string]string
+	// Checkpoint is the newest checkpoint when it is newer than every park
+	// (see session.LatestCheckpoint), else nil.
+	Checkpoint *Checkpoint
+}
+
+// Checkpoint is a saved mid-session snapshot and the session it came from.
+type Checkpoint struct {
+	Session model.Session
+	At      time.Time
+	Content string
 }
 
 type Brief struct {
@@ -31,6 +41,9 @@ type Brief struct {
 	Why, StoppedAt, NextStep                    string
 	RecentlyDone                                []string
 	StillLeft                                   string
+	// Set when the resume point is a checkpoint rather than a park.
+	CheckpointLabel                         string
+	CheckpointStoppedAt, CheckpointNextStep []string
 }
 
 type ProjectSummary struct {
@@ -78,7 +91,19 @@ func Build(in Input) Brief {
 		}
 		if last.Status == "interrupted" {
 			b.Warning = fmt.Sprintf("! Last session ended without a handoff (%s, %s)", b.LastAgent, b.LastWorked)
+			if in.Checkpoint != nil {
+				b.Warning += "; its last checkpoint is below"
+			}
 		}
+	}
+	if cp := in.Checkpoint; cp != nil {
+		agent := cp.Session.Agent
+		if n, ok := in.AgentNames[agent]; ok {
+			agent = n
+		}
+		b.CheckpointLabel = fmt.Sprintf("LAST CHECKPOINT (%s, %s; not a park)", agent, Ago(in.Now, cp.At))
+		b.CheckpointStoppedAt = sectionLines(cp.Content, "Stopped at")
+		b.CheckpointNextStep = sectionLines(cp.Content, "Next step")
 	}
 	for _, d := range snap.Decisions.Items {
 		if d.Status == "open" {
@@ -128,6 +153,37 @@ func Build(in Input) Brief {
 	return b
 }
 
+// sectionLines returns the non-blank lines under the Markdown heading named
+// name (any level, case-insensitive), up to the next heading.
+func sectionLines(md, name string) []string {
+	var out []string
+	in := false
+	for _, line := range strings.Split(md, "\n") {
+		line = strings.TrimSpace(strings.TrimRight(line, "\r"))
+		if strings.HasPrefix(line, "#") {
+			in = strings.EqualFold(strings.TrimSpace(strings.TrimLeft(line, "#")), name)
+			continue
+		}
+		if in && line != "" {
+			out = append(out, line)
+		}
+	}
+	return out
+}
+
+// labeledLines puts label before the first line and aligns the rest under it.
+func labeledLines(width int, label string, lines []string) []string {
+	var out []string
+	for i, l := range lines {
+		if i == 0 {
+			out = append(out, labeled(width, label, l))
+		} else {
+			out = append(out, strings.Repeat(" ", width)+l)
+		}
+	}
+	return out
+}
+
 func section(w io.Writer, heading string, lines ...string) {
 	var kept []string
 	for _, l := range lines {
@@ -160,14 +216,22 @@ func Render(w io.Writer, b Brief) {
 		header += " · last worked " + b.LastWorked + " · " + b.LastAgent
 	}
 	fmt.Fprintln(w, header)
+	checkpoint := func() {
+		if b.CheckpointLabel != "" {
+			lines := append(labeledLines(13, "Stopped at:", b.CheckpointStoppedAt), labeledLines(13, "Next step:", b.CheckpointNextStep)...)
+			section(w, b.CheckpointLabel, lines...)
+		}
+	}
 	if b.Empty {
 		fmt.Fprintln(w, "\nNo brief yet. Talk to the concierge to plan, or start building.")
 		section(w, "NEEDS YOUR DECISION", b.NeedsDecision...)
+		checkpoint()
 		return
 	}
 	section(w, "BOTTOM LINE", b.BottomLine)
 	section(w, "NEEDS YOUR DECISION", b.NeedsDecision...)
 	section(w, "RECOMMENDED NEXT", b.RecommendedNext)
+	checkpoint()
 	if b.Mode == "mid_feature" {
 		section(w, "BACKGROUND", labeled(13, "Why:", b.Why), labeled(13, "Stopped at:", b.StoppedAt), labeled(13, "Next step:", b.NextStep))
 	} else {

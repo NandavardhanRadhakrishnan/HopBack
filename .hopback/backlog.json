@@ -22,10 +22,11 @@
       "description": "Add `hopback session checkpoint` (CLI + batch-free core op) so an agent can save a handoff-shaped snapshot mid-session without ending it. When the latest build session is interrupted, the brief and `hopback context` fall back to its last checkpoint instead of only warning 'ended without a handoff' (brief.go:79). Update HOPBACK.md template to tell build agents when to checkpoint (task done, decision made, before risky work). PRD Phase 2 and §9.4 require it; MVP spec §12 deferred it. Never present a checkpoint as a park.",
       "type": "feature",
       "priority": "high",
-      "status": "planned",
+      "status": "completed",
       "rank": 2,
       "created_at": "2026-11-06T18:43:49.06982Z",
-      "updated_at": "2026-11-06T18:43:49.06982Z",
+      "updated_at": "2026-11-28T08:35:04.3446358Z",
+      "completed_at": "2026-11-28T08:35:04.3446358Z",
       "source_session": "20261106T184149Z-7c41d6",
       "recorded_by": "claude-code",
       "origin": "agent_suggested"

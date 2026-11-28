@@ -123,7 +123,7 @@ func TestContextJSON(t *testing.T) {
 	if err := json.Unmarshal([]byte(out), &m); err != nil {
 		t.Fatal(err)
 	}
-	for _, k := range []string{"project", "state", "open_tasks", "needs_review", "open_decisions", "latest_handoff", "current_session"} {
+	for _, k := range []string{"project", "state", "open_tasks", "needs_review", "open_decisions", "latest_handoff", "latest_checkpoint", "current_session"} {
 		if _, ok := m[k]; !ok {
 			t.Fatal(k)
 		}
@@ -159,5 +159,50 @@ func TestStateSet_AcceptsStateGetOutput(t *testing.T) {
 	}
 	if st := loadState(t, root); st.BottomLine != "Auth shipped." || st.Revision != 2 {
 		t.Fatal(st)
+	}
+}
+
+func TestSessionCheckpointCLI_AndContextFallback(t *testing.T) {
+	app, _, root := newApp(t, map[string]string{"FAKE_AGENT_SESSION_ID": "n1"})
+	if _, e, code := run(app, "## Objective\nx\n", "session", "checkpoint", "--handoff-file", "-"); code != 1 || !strings.Contains(e, "checkpoint not saved") || !strings.Contains(e, "handoff section: Done") {
+		t.Fatal(e)
+	}
+	out, e, code := run(app, goodHandoff, "session", "checkpoint", "--handoff-file", "-")
+	if code != 0 || !strings.Contains(out, "Checkpoint saved (sessions/") || !strings.Contains(out, "not parked") {
+		t.Fatal(out, e)
+	}
+	// The checkpointing session itself doesn't see its own checkpoint as the resume point.
+	ctx, _, _ := run(app, "", "context")
+	if !strings.Contains(ctx, `"latest_checkpoint": null`) {
+		t.Fatal(ctx)
+	}
+	// A later session does, once the first one is interrupted.
+	m := managerFor(t, root)
+	if _, err := m.Reconcile(); err != nil {
+		t.Fatal(err)
+	}
+	app2, _, _ := newApp(t, nil)
+	app2.WorkDir, app2.Env = root, func(k string) string { return map[string]string{"FAKE_AGENT_SESSION_ID": "n2"}[k] }
+	ctx, _, _ = run(app2, "", "context")
+	var c struct {
+		LatestCheckpoint *struct {
+			SessionStatus, Content, File string
+		} `json:"latest_checkpoint"`
+	}
+	if err := json.Unmarshal([]byte(ctx), &c); err != nil || c.LatestCheckpoint == nil {
+		t.Fatal(err, ctx)
+	}
+	if c.LatestCheckpoint.Content != goodHandoff || !strings.HasSuffix(c.LatestCheckpoint.File, ".checkpoint-1.md") {
+		t.Fatal(ctx)
+	}
+	// Once a later session parks, the park is the resume point again.
+	run(app2, `{"mode":"between_features","bottom_line":"x"}`, "state", "set", "--expect-revision", "0", "--file", "-")
+	if _, e, code := run(app2, goodHandoff, "session", "park", "--handoff-file", "-"); code != 0 {
+		t.Fatal(e)
+	}
+	app3, _, _ := newApp(t, nil)
+	app3.WorkDir = root
+	if ctx, _, _ = run(app3, "", "context"); !strings.Contains(ctx, `"latest_checkpoint": null`) {
+		t.Fatal(ctx)
 	}
 }

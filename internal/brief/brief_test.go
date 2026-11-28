@@ -143,3 +143,22 @@ func TestSummary(t *testing.T) {
 		t.Fatal(s)
 	}
 }
+
+func TestBuild_InterruptedWithCheckpoint(t *testing.T) {
+	in := midFeatureInput()
+	in.Sessions[0].Status = "interrupted"
+	in.Sessions[0].StartedAt = fixed.AddDate(0, 0, -3)
+	in.Sessions[0].ParkedAt = nil
+	in.Checkpoint = &Checkpoint{Session: in.Sessions[0], At: fixed.AddDate(0, 0, -2),
+		Content: "## Objective\nx\n## Stopped at\n- Diff endpoint half done.\n- Tests red.\n\n### Next step\nFinish the endpoint.\n## Gotchas\nnone\n"}
+	var buf bytes.Buffer
+	Render(&buf, Build(in))
+	out := buf.String()
+	want := "\nLAST CHECKPOINT (Claude Code, 2 days ago; not a park)\n" +
+		"  Stopped at:  - Diff endpoint half done.\n" +
+		"               - Tests red.\n" +
+		"  Next step:   Finish the endpoint.\n"
+	if !strings.HasPrefix(out, "! Last session ended without a handoff (Claude Code, 3 days ago); its last checkpoint is below\n") || !strings.Contains(out, want) {
+		t.Fatal(out)
+	}
+}

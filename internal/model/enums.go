@@ -71,6 +71,7 @@ const (
 	EvNextSet                    = "next_set"
 	EvSessionStarted             = "session_started"
 	EvSessionParked              = "session_parked"
+	EvSessionCheckpointed        = "session_checkpointed"
 	EvSessionEndedWithoutHandoff = "session_ended_without_handoff"
 	EvSessionCompleted           = "session_completed"
 	EvSessionRevived             = "session_revived"
