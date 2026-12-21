@@ -117,3 +117,5 @@
 {"id":"20261128T123132Z-823cca","ts":"2026-11-28T12:31:32.1871856Z","type":"session_parked","session":"20261128T120238Z-170ddc","agent":"claude-code","data":{"handoff":"sessions/20261128T120238Z-170ddc.md"}}
 {"id":"20261221T104850Z-dc2143","ts":"2026-12-21T10:48:50.4436732Z","type":"feedback_recorded","agent":"unknown","data":{"feedback_id":"F-5","status":"answered","text":"can u check if hopback is compatible with codex currently ?","type":"question"}}
 {"id":"20261221T105106Z-525e8c","ts":"2026-12-21T10:51:06.5580963Z","type":"session_started","session":"20261221T105106Z-207d5e","agent":"claude-code","data":{"launched":true,"role":"build","task_id":"T-15"}}
+{"id":"20261221T105401Z-0ffb7b","ts":"2026-12-21T10:54:01.4958517Z","type":"task_updated","session":"20261221T105106Z-207d5e","agent":"claude-code","data":{"changes":["status"],"task_id":"T-15"}}
+{"id":"20261221T105410Z-3dcae5","ts":"2026-12-21T10:54:10.4579733Z","type":"state_updated","session":"20261221T105106Z-207d5e","agent":"claude-code","data":{"revision":24}}

@@ -1,32 +1,26 @@
 {
   "schema_version": 1,
-  "revision": 23,
-  "updated_at": "2026-11-28T12:31:32.1176336Z",
+  "revision": 24,
+  "updated_at": "2026-12-21T10:54:10.4579733Z",
   "updated_by": {
-    "session": "20261128T120238Z-170ddc",
+    "session": "20261221T105106Z-207d5e",
     "agent": "claude-code"
   },
   "project_status": "active",
-  "mode": "mid_feature",
-  "bottom_line": "T-15 works and the developer has tried it: after an agent session exits, Hopback reopens the TUI on that project with the follow-up preselected instead of the plain [Y/n] prompts. It sits uncommitted on branch fix/tui-after-session; what's left is commit, PR, merge and a bin rebuild.",
-  "current_feature": {
-    "task_id": "T-15",
-    "why": "F-3: the TUI didn't come back after a session; the old plain prompts showed instead.",
-    "stopped_at": "Code, tests and spec notes done and passing on fix/tui-after-session; nothing committed. A brief flash of the original terminal between Claude exiting and the TUI returning remains (F-4, dismissed by the developer as not a big deal).",
-    "next_step": "With the developer's go-ahead: commit, open the PR, merge, rebuild bin/hopback.exe from main, mark T-15 completed."
-  },
+  "mode": "between_features",
+  "bottom_line": "T-15 is merged (PR #7): after an agent session exits, Hopback reopens the TUI on that project with the follow-up preselected instead of the plain [Y/n] prompts. bin/hopback.exe is rebuilt from main.",
   "recommended_next": {
-    "task_id": "T-15",
-    "reason": "Only commit, PR and merge left."
+    "task_id": "T-3",
+    "reason": "Codex adapter: proves the agent-agnostic core and is needed for T-2's cross-agent recovery."
   },
   "alternatives": [
     {
-      "task_id": "T-3",
-      "reason": "Codex adapter, next after T-15: proves the agent-agnostic core and is needed for T-2's cross-agent recovery."
-    },
-    {
       "task_id": "T-2",
       "reason": "Session recovery, kept whole; after T-3, which it depends on."
+    },
+    {
+      "task_id": "T-12",
+      "reason": "Small quick win: task reorder --after."
     }
   ]
 }
