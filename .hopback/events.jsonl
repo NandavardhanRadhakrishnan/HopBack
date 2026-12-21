@@ -119,3 +119,10 @@
 {"id":"20261221T105106Z-525e8c","ts":"2026-12-21T10:51:06.5580963Z","type":"session_started","session":"20261221T105106Z-207d5e","agent":"claude-code","data":{"launched":true,"role":"build","task_id":"T-15"}}
 {"id":"20261221T105401Z-0ffb7b","ts":"2026-12-21T10:54:01.4958517Z","type":"task_updated","session":"20261221T105106Z-207d5e","agent":"claude-code","data":{"changes":["status"],"task_id":"T-15"}}
 {"id":"20261221T105410Z-3dcae5","ts":"2026-12-21T10:54:10.4579733Z","type":"state_updated","session":"20261221T105106Z-207d5e","agent":"claude-code","data":{"revision":24}}
+{"id":"20261221T105442Z-801eca","ts":"2026-12-21T10:54:42.8123951Z","type":"session_parked","session":"20261221T105106Z-207d5e","agent":"claude-code","data":{"handoff":"sessions/20261221T105106Z-207d5e.md"}}
+{"id":"20261221T105842Z-71afc0","ts":"2026-12-21T10:58:42.2148386Z","type":"task_updated","agent":"unknown","data":{"changes":["status"],"task_id":"T-3"}}
+{"id":"20261221T110304Z-706c01","ts":"2026-12-21T11:03:04.135222Z","type":"session_started","session":"20261221T110304Z-8cab2d","agent":"codex","data":{"launched":false,"role":"build"}}
+{"id":"20261221T110446Z-a49eb6","ts":"2026-12-21T11:04:46.6031718Z","type":"decision_recorded","session":"20261221T110304Z-8cab2d","agent":"codex","data":{"decision_id":"D-11","status":"decided","title":"How should developers switch agents?"}}
+{"id":"20261221T110503Z-884afe","ts":"2026-12-21T11:05:03.2506524Z","type":"state_updated","session":"20261221T110304Z-8cab2d","agent":"codex","data":{"revision":25}}
+{"id":"20261221T110503Z-38b248","ts":"2026-12-21T11:05:03.317659Z","type":"session_checkpointed","session":"20261221T110304Z-8cab2d","agent":"codex","data":{"checkpoint":"sessions/20261221T110304Z-8cab2d.checkpoint-1.md"}}
+{"id":"20261221T110524Z-d13328","ts":"2026-12-21T11:05:24.6286168Z","type":"session_ended_without_handoff","session":"20261221T110304Z-8cab2d","agent":"codex"}

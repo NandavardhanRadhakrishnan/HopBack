@@ -1,26 +1,32 @@
 {
   "schema_version": 1,
-  "revision": 24,
-  "updated_at": "2026-12-21T10:54:10.4579733Z",
+  "revision": 25,
+  "updated_at": "2026-12-21T11:05:03.2506524Z",
   "updated_by": {
-    "session": "20261221T105106Z-207d5e",
-    "agent": "claude-code"
+    "session": "20261221T110304Z-8cab2d",
+    "agent": "codex"
   },
   "project_status": "active",
-  "mode": "between_features",
-  "bottom_line": "T-15 is merged (PR #7): after an agent session exits, Hopback reopens the TUI on that project with the follow-up preselected instead of the plain [Y/n] prompts. bin/hopback.exe is rebuilt from main.",
+  "mode": "mid_feature",
+  "bottom_line": "T-3 is implemented on codex/t-3-codex-adapter. F2 switches agents per project. Automated tests and live Codex thread detection pass. Interactive launch, park and reopen still need a smoke test.",
+  "current_feature": {
+    "task_id": "T-3",
+    "why": "Enable Codex builds and planning alongside Claude Code.",
+    "stopped_at": "Built bin/hopback.exe and verified the current Codex thread.",
+    "next_step": "Exercise a fresh Codex build, park and reopen in a disposable project."
+  },
   "recommended_next": {
     "task_id": "T-3",
-    "reason": "Codex adapter: proves the agent-agnostic core and is needed for T-2's cross-agent recovery."
+    "reason": "Verify the interactive lifecycle before closing T-3."
   },
   "alternatives": [
     {
       "task_id": "T-2",
-      "reason": "Session recovery, kept whole; after T-3, which it depends on."
+      "reason": "Session recovery follows T-3."
     },
     {
       "task_id": "T-12",
-      "reason": "Small quick win: task reorder --after."
+      "reason": "Small backlog reorder improvement."
     }
   ]
 }

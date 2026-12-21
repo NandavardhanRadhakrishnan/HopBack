@@ -15,6 +15,7 @@ import (
 
 	"github.com/NandavardhanRadhakrishnan/HopBack/internal/agent"
 	"github.com/NandavardhanRadhakrishnan/HopBack/internal/fsutil"
+	"github.com/NandavardhanRadhakrishnan/HopBack/internal/model"
 	"github.com/NandavardhanRadhakrishnan/HopBack/internal/session"
 	"github.com/NandavardhanRadhakrishnan/HopBack/internal/store"
 )
@@ -30,6 +31,7 @@ type Fake struct {
 	Installs    []string
 }
 
+func (*Fake) NewNativeID() string   { return model.NewUUID() }
 func (f *Fake) Name() string        { return "fake-agent" }
 func (f *Fake) DisplayName() string { return "Fake Agent" }
 func (f *Fake) Available() error    { return f.Unavailable }

@@ -16,6 +16,7 @@ import (
 
 	"github.com/NandavardhanRadhakrishnan/HopBack/internal/agent"
 	"github.com/NandavardhanRadhakrishnan/HopBack/internal/agent/claude"
+	"github.com/NandavardhanRadhakrishnan/HopBack/internal/agent/codex"
 	"github.com/NandavardhanRadhakrishnan/HopBack/internal/project"
 	"github.com/NandavardhanRadhakrishnan/HopBack/internal/registry"
 	"github.com/NandavardhanRadhakrishnan/HopBack/internal/session"
@@ -28,6 +29,7 @@ type App struct {
 	In            io.Reader
 	Out, Err      io.Writer
 	Adapter       agent.Adapter
+	Others        []agent.Adapter
 	Now           func() time.Time
 
 	in      *bufio.Reader // shared reader over In for prompts and stdin input
@@ -47,7 +49,7 @@ func Execute() int {
 		fmt.Fprintln(os.Stderr, "error:", err)
 		return 1
 	}
-	app := &App{WorkDir: wd, Home: home, Env: os.Getenv, In: os.Stdin, Out: os.Stdout, Err: os.Stderr, Adapter: claude.New(), Now: time.Now}
+	app := &App{WorkDir: wd, Home: home, Env: os.Getenv, In: os.Stdin, Out: os.Stdout, Err: os.Stderr, Adapter: claude.New(), Others: []agent.Adapter{codex.New()}, Now: time.Now}
 	return app.Run(os.Args[1:])
 }
 
@@ -86,6 +88,7 @@ type projectCtx struct {
 	Root     string
 	Store    *store.Store
 	Sessions *session.Manager
+	Selected agent.Adapter
 }
 
 // open resolves a project (the current one, or a registered one by name or
@@ -108,16 +111,24 @@ func (a *App) open(projectArg string) (*projectCtx, error) {
 	if err := project.EnsureTemplates(root); err != nil {
 		return nil, err
 	}
-	if err := a.Adapter.Install(root); err != nil && !errors.Is(err, agent.ErrNotOwned) {
-		return nil, err
+	for _, ad := range a.adapters() {
+		if err := ad.Install(root); err != nil && !errors.Is(err, agent.ErrNotOwned) {
+			return nil, err
+		}
 	}
 	st, err := store.Open(root)
 	if err != nil {
 		return nil, err
 	}
 	st.Now = a.Now
-	m := session.NewManager(st, a.Env, session.Detector{Agent: a.Adapter.Name(), Detect: a.Adapter.DetectSession})
-	return &projectCtx{Root: root, Store: st, Sessions: m}, nil
+	m := session.NewManager(st, a.Env)
+	for _, ad := range a.adapters() {
+		m.Detectors = append(m.Detectors, session.Detector{Agent: ad.Name(), Detect: ad.DetectSession})
+	}
+	if err := a.bindNativeID(m); err != nil {
+		return nil, err
+	}
+	return &projectCtx{Root: root, Store: st, Sessions: m, Selected: a.Adapter}, nil
 }
 
 func (a *App) printJSON(v any) error {

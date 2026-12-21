@@ -121,7 +121,9 @@ func (m *Model) rule() string { return stLine.Render(strings.Repeat("─", max(m
 
 func (m *Model) View() string {
 	var lines []string
-	if m.screen == scrPicker {
+	if m.switcher != nil {
+		lines = m.viewAgents()
+	} else if m.screen == scrPicker {
 		lines = m.viewPicker()
 	} else {
 		lines = m.viewProject()
@@ -147,6 +149,13 @@ func (m *Model) footer(status string, isErr bool, hints []hint) []string {
 		st = stAccent.Render(gOK.in(m.icons)) + " " + status
 	}
 	var parts []string
+	if _, ok := m.src.(AgentSource); ok && m.switcher == nil {
+		label := "agent"
+		if m.screen != scrPicker && m.view.Agent != "" {
+			label += " " + m.view.Agent
+		}
+		hints = append([]hint{{"F2", label}}, hints...)
+	}
 	for _, h := range hints {
 		parts = append(parts, stAccent.Render(h.key)+" "+stMuted.Render(h.does))
 	}

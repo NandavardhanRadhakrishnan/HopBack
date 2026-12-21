@@ -22,10 +22,10 @@
       "description": "PRD Phase 4 / acceptance criterion #14. Implement agent.Adapter for Codex: launch, native session id, resume flags, park skill wiring. Validates the agent-agnostic core; core packages must not change. Also a fallback when Claude usage runs out.",
       "type": "feature",
       "priority": "medium",
-      "status": "idea",
+      "status": "in_progress",
       "rank": 2,
       "created_at": "2026-11-06T18:43:49.06982Z",
-      "updated_at": "2026-11-06T18:43:49.06982Z",
+      "updated_at": "2026-12-21T10:58:42.2148386Z",
       "source_session": "20261106T184149Z-7c41d6",
       "recorded_by": "claude-code",
       "origin": "agent_suggested"

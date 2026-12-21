@@ -2,14 +2,13 @@
 package claude
 
 import (
-	"errors"
 	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
 
 	"github.com/NandavardhanRadhakrishnan/HopBack/internal/agent"
-	"github.com/NandavardhanRadhakrishnan/HopBack/internal/fsutil"
+	"github.com/NandavardhanRadhakrishnan/HopBack/internal/model"
 	"github.com/NandavardhanRadhakrishnan/HopBack/internal/protocol"
 )
 
@@ -69,19 +68,7 @@ func (c *Claude) DetectSession(env func(string) string) (string, bool) {
 // Hopback-owned copy and never touching a file Hopback didn't write.
 func (c *Claude) Install(projectRoot string) error {
 	p := filepath.Join(projectRoot, ".claude", "skills", "park", "SKILL.md")
-	b, err := os.ReadFile(p)
-	switch {
-	case errors.Is(err, os.ErrNotExist):
-	case err != nil:
-		return err
-	default:
-		v, ok := protocol.ParseMarkerVersion(b)
-		if !ok {
-			return fmt.Errorf("%s: %w", p, agent.ErrNotOwned)
-		}
-		if v >= protocol.TemplateVersion {
-			return nil
-		}
-	}
-	return fsutil.WriteFileAtomic(p, protocol.ParkSkill(), 0o644)
+	return agent.InstallParkSkill(p, protocol.ParkSkill())
 }
+
+func (*Claude) NewNativeID() string { return model.NewUUID() }

@@ -25,6 +25,8 @@ type LaunchSpec struct {
 
 type Adapter interface {
 	Name() string
+	// NewNativeID returns an empty string if the agent assigns its own ID at startup.
+	NewNativeID() string
 	DisplayName() string
 	// Available reports, in plain words, why the agent can't be launched.
 	Available() error

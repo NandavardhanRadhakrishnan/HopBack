@@ -134,7 +134,7 @@ func (s *tuiSource) Load(key string) (tui.ProjectView, error) {
 	var buf bytes.Buffer
 	brief.Render(&buf, mn.brief)
 	v := tui.ProjectView{ID: pc.Store.Project.ID, Name: pc.Store.Project.Name, Brief: buf.String(),
-		Snapshot: mn.in.Snapshot, Default: mn.def}
+		Agent: pc.Selected.DisplayName(), Snapshot: mn.in.Snapshot, Default: mn.def}
 	for _, it := range mn.items {
 		v.Actions = append(v.Actions, tui.Action{Label: it.label, Kind: it.kind})
 	}
