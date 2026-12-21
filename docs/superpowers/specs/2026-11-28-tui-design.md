@@ -47,7 +47,8 @@ The `bubbles` component library is not used. Scrolling and the filter are a few 
   - `Projects() ([]ProjectRow, error)` for the picker rows.
   - `Load(key string) (ProjectView, error)`: the rendered brief text, a store snapshot and the action labels with their default.
   - `Apply(key string, ops ...store.Op) error`, which the cli implementation runs with `model.HumanAgent` attribution.
-- `tui.Run` returns a `Result{ProjectKey, Action}`. The TUI exits before an agent session starts. The cli then runs the chosen action through the existing launcher and the `afterSession` prompts, exactly as today. Bubble Tea never shares the terminal with a child agent.
+- `tui.Run` returns a `Result{ProjectKey, Action}`. The TUI exits before an agent session starts, and the cli runs the chosen action through the existing launcher. Bubble Tea never shares the terminal with a child agent.
+- When the session ends, the cli reopens the TUI on that project (`Options.Return`) instead of the plain `afterSession` prompts (T-15). The follow-up is the preselected action: the concierge after a parked build, or building the task a concierge picked (added as its own action when the usual build action would continue a different task). The status line shows a short notice, as a warning when a build ended without a handoff. `--plain` and non-terminal runs keep the `[Y/n]` prompts.
 - `internal/cli` builds the menu items once (`menuFor`), so the plain loop and the TUI offer the same actions with the same default.
 - Project key `""` means the project in the working directory. Otherwise the key is a registry ID.
 

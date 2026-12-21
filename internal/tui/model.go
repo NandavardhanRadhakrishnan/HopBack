@@ -72,10 +72,20 @@ type Model struct {
 	result    Result
 }
 
-// New builds the model. inProject opens the project in the working
-// directory (key ""); otherwise the picker is shown first.
+// New builds the model. opts.Return opens that project with its notice;
+// otherwise inProject opens the project in the working directory (key "")
+// and the picker is shown first when it is false.
 func New(src Source, inProject bool, opts Options) (*Model, error) {
 	m := &Model{src: src, icons: ParseIcons(string(opts.Icons)), width: 80, height: 24, result: Result{Action: -1}}
+	if r := opts.Return; r != nil {
+		v, err := src.Load(r.Key)
+		if err != nil {
+			return nil, err
+		}
+		m.enterProject(r.Key, v)
+		m.status, m.statusErr = r.Notice, r.Warn && r.Notice != ""
+		return m, nil
+	}
 	if inProject {
 		v, err := src.Load("")
 		if err != nil {

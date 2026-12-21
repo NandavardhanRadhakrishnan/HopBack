@@ -9,6 +9,7 @@ import (
 
 	"github.com/NandavardhanRadhakrishnan/HopBack/internal/brief"
 	"github.com/NandavardhanRadhakrishnan/HopBack/internal/launcher"
+	"github.com/NandavardhanRadhakrishnan/HopBack/internal/model"
 	"github.com/NandavardhanRadhakrishnan/HopBack/internal/project"
 	"github.com/NandavardhanRadhakrishnan/HopBack/internal/registry"
 )
@@ -174,7 +175,39 @@ func (a *App) projectMenu(pc *projectCtx) error {
 	}
 }
 
-// afterSession is the post-session loop: a parked build offers the
+// followUp is what Hopback offers once a session has ended. kind is
+// "concierge" after a parked build, "build" after a concierge set a next
+// task (task), or "" for nothing. notice is a short line for the TUI's
+// status bar; warn marks it as something the developer should notice.
+type followUp struct {
+	kind   string
+	task   *model.Task
+	notice string
+	warn   bool
+}
+
+func (a *App) followUp(pc *projectCtx, out launcher.Outcome) (followUp, error) {
+	switch {
+	case out.Session.Role == "build" && out.Parked:
+		return followUp{kind: "concierge", notice: "Parked. Press enter to talk to the concierge about what's next."}, nil
+	case out.Session.Role == "build" && out.Session.LastCheckpoint() != nil:
+		cp := out.Session.LastCheckpoint()
+		return followUp{warn: true, notice: fmt.Sprintf("Session ended without a handoff. Its last checkpoint (%s, saved %s) is kept for the next session. Type /park before closing to leave a full handoff.", cp.File, brief.Ago(a.Now(), cp.At))}, nil
+	case out.Session.Role == "build":
+		return followUp{warn: true, notice: "Session ended without a handoff. Next time, type /park before closing so the next session knows where you stopped."}, nil
+	case out.NextSet != nil:
+		snap, err := pc.Store.Load()
+		if err != nil {
+			return followUp{}, err
+		}
+		if t := findTask(snap.Backlog.Items, out.NextSet.TaskID); t != nil {
+			return followUp{kind: "build", task: t, notice: fmt.Sprintf("The concierge picked %s %s. Press enter to start building it.", t.ID, t.Title)}, nil
+		}
+	}
+	return followUp{}, nil
+}
+
+// afterSession is the plain post-session loop: a parked build offers the
 // concierge; a concierge that set a next task offers to build it.
 func (a *App) afterSession(pc *projectCtx, out launcher.Outcome, err error) error {
 	l := a.launcherFor(pc)
@@ -182,33 +215,25 @@ func (a *App) afterSession(pc *projectCtx, out launcher.Outcome, err error) erro
 		if err != nil {
 			return err
 		}
-		switch {
-		case out.Session.Role == "build" && out.Parked:
+		f, ferr := a.followUp(pc, out)
+		if ferr != nil {
+			return ferr
+		}
+		switch f.kind {
+		case "concierge":
 			if !a.confirm("Parked. Talk to the concierge about what's next? [Y/n] ") {
 				return nil
 			}
 			out, err = l.Concierge()
-		case out.Session.Role == "build" && out.Session.LastCheckpoint() != nil:
-			cp := out.Session.LastCheckpoint()
-			fmt.Fprintf(a.Out, "Session ended without a handoff. Its last checkpoint (%s, saved %s) is kept for the next session. Type /park before closing to leave a full handoff.\n", cp.File, brief.Ago(a.Now(), cp.At))
-			return nil
-		case out.Session.Role == "build":
-			fmt.Fprintln(a.Out, "Session ended without a handoff. Next time, type /park before closing so the next session knows where you stopped.")
-			return nil
-		case out.NextSet != nil:
-			snap, lerr := pc.Store.Load()
-			if lerr != nil {
-				return lerr
-			}
-			t := findTask(snap.Backlog.Items, out.NextSet.TaskID)
-			if t == nil {
+		case "build":
+			if !a.confirm(fmt.Sprintf("Start building %s %s? [Y/n] ", f.task.ID, f.task.Title)) {
 				return nil
 			}
-			if !a.confirm(fmt.Sprintf("Start building %s %s? [Y/n] ", t.ID, t.Title)) {
-				return nil
-			}
-			out, err = l.Build(t)
+			out, err = l.Build(f.task)
 		default:
+			if f.notice != "" {
+				fmt.Fprintln(a.Out, f.notice)
+			}
 			return nil
 		}
 	}

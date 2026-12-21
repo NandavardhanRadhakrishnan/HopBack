@@ -60,6 +60,8 @@ back to CONCIERGE …
 
 The user can also skip the concierge entirely and go straight to building.
 
+These `[Y/n]` offers are the plain prompts. In the TUI (T-9), Hopback instead returns to the project's screen with the same follow-up preselected (T-15; see `2026-11-28-tui-design.md`).
+
 ### 3.1 `hopback` inside a project
 
 1. Print the brief (§5).

@@ -7,9 +7,12 @@
   "native_session_id": "4910ac7d-7e3d-4387-99dd-06f5a4eb3263",
   "name": "hopback build: T-13 next set --alt: allow decisions/brainsto",
   "objective_task_id": "T-13",
-  "status": "active",
+  "status": "parked",
   "launched": true,
   "started_at": "2026-11-28T11:29:13.4350995Z",
+  "ended_at": "2026-11-28T11:57:32.5634725Z",
+  "parked_at": "2026-11-28T11:55:27.5472235Z",
+  "handoff": "sessions/20261128T112913Z-20be23.md",
   "checkpoints": [
     {
       "at": "2026-11-28T11:34:54.5876089Z",

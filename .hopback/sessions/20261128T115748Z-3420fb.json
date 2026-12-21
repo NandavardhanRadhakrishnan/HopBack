@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "id": "20261128T115748Z-3420fb",
+  "project_id": "4b385f4a-3302-465b-ae06-1422fa4c5b67",
+  "role": "concierge",
+  "agent": "claude-code",
+  "native_session_id": "757078be-da7a-4cd1-aaaa-6056e6ba1e3f",
+  "name": "hopback concierge: hopback",
+  "status": "completed",
+  "launched": true,
+  "started_at": "2026-11-28T11:57:48.1558704Z",
+  "ended_at": "2026-11-28T12:02:36.4755224Z"
+}

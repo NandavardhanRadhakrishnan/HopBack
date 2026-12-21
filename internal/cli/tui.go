@@ -7,6 +7,7 @@ import (
 	"golang.org/x/term"
 
 	"github.com/NandavardhanRadhakrishnan/HopBack/internal/brief"
+	"github.com/NandavardhanRadhakrishnan/HopBack/internal/launcher"
 	"github.com/NandavardhanRadhakrishnan/HopBack/internal/model"
 	"github.com/NandavardhanRadhakrishnan/HopBack/internal/registry"
 	"github.com/NandavardhanRadhakrishnan/HopBack/internal/store"
@@ -32,36 +33,52 @@ func (a *App) useTUI() bool {
 
 // runTUIProgram runs the TUI; tests replace it, since the real one needs a
 // terminal.
-var runTUIProgram = func(src tui.Source, inProject bool, icons tui.IconSet) (tui.Result, error) {
-	return tui.Run(src, inProject, tui.Options{Icons: icons})
+var runTUIProgram = func(src tui.Source, inProject bool, opts tui.Options) (tui.Result, error) {
+	return tui.Run(src, inProject, opts)
 }
 
-// runTUI shows the TUI, then runs the session action chosen in it (if any)
-// and the usual after-session prompts.
+// runTUI shows the TUI and runs the session action chosen in it. When the
+// session ends it reopens the TUI on that project, with the follow-up
+// (the concierge after a park, building the task a concierge picked)
+// preselected and any notice in the status line.
 func (a *App) runTUI(inProject bool) error {
 	src := newTUISource(a)
-	res, err := runTUIProgram(src, inProject, tui.IconSet(a.Env("HOPBACK_ICONS")))
-	if err != nil {
-		return err
+	opts := tui.Options{Icons: tui.IconSet(a.Env("HOPBACK_ICONS"))}
+	for {
+		res, err := runTUIProgram(src, inProject, opts)
+		if err != nil {
+			return err
+		}
+		mn, ok := src.menus[res.ProjectKey]
+		if res.Action < 0 || !ok || res.Action >= len(mn.items) {
+			return nil
+		}
+		pc := src.pcs[res.ProjectKey]
+		clear(src.follow)
+		out, err := mn.items[res.Action].run()
+		if err != nil {
+			return err
+		}
+		f, err := a.followUp(pc, out)
+		if err != nil {
+			return err
+		}
+		src.follow[res.ProjectKey] = f
+		opts.Return = &tui.Return{Key: res.ProjectKey, Notice: f.notice, Warn: f.warn}
 	}
-	mn, ok := src.menus[res.ProjectKey]
-	if res.Action < 0 || !ok || res.Action >= len(mn.items) {
-		return nil
-	}
-	out, err := mn.items[res.Action].run()
-	return a.afterSession(src.pcs[res.ProjectKey], out, err)
 }
 
 // tuiSource gives the TUI the same core calls the CLI commands use. Key ""
 // is the project in the working directory; any other key is a registry ID.
 type tuiSource struct {
-	a     *App
-	pcs   map[string]*projectCtx
-	menus map[string]menu
+	a      *App
+	pcs    map[string]*projectCtx
+	menus  map[string]menu
+	follow map[string]followUp // the follow-up to preselect, after a session
 }
 
 func newTUISource(a *App) *tuiSource {
-	return &tuiSource{a: a, pcs: map[string]*projectCtx{}, menus: map[string]menu{}}
+	return &tuiSource{a: a, pcs: map[string]*projectCtx{}, menus: map[string]menu{}, follow: map[string]followUp{}}
 }
 
 func (s *tuiSource) ctx(key string) (*projectCtx, error) {
@@ -110,6 +127,9 @@ func (s *tuiSource) Load(key string) (tui.ProjectView, error) {
 	if err != nil {
 		return tui.ProjectView{}, err
 	}
+	if f, ok := s.follow[key]; ok {
+		mn = s.a.preselect(pc, mn, f)
+	}
 	s.menus[key] = mn
 	var buf bytes.Buffer
 	brief.Render(&buf, mn.brief)
@@ -129,4 +149,27 @@ func (s *tuiSource) Apply(key string, ops ...store.Op) error {
 	}
 	_, err = pc.Store.Apply(model.Attribution{Agent: model.HumanAgent}, ops...)
 	return err
+}
+
+// preselect makes the follow-up the menu's default. Building a task the
+// concierge picked gets its own action when the usual build action would
+// continue a different task.
+func (a *App) preselect(pc *projectCtx, mn menu, f followUp) menu {
+	switch f.kind {
+	case "concierge":
+		for i, it := range mn.items {
+			if it.kind == "concierge" {
+				mn.def = i
+			}
+		}
+	case "build":
+		if obj := objective(mn.in.Snapshot); obj == nil || obj.ID != f.task.ID {
+			l, t := a.launcherFor(pc), f.task
+			item := menuItem{label: "Start building: " + t.ID + " " + t.Title, kind: "build",
+				run: func() (launcher.Outcome, error) { return l.Build(t) }}
+			mn.items = append([]menuItem{item}, mn.items...)
+		}
+		mn.def = 0
+	}
+	return mn
 }

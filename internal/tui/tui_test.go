@@ -194,6 +194,31 @@ func TestBrief_ChooseAction(t *testing.T) {
 	}
 }
 
+func TestReturn_OpensProjectWithNotice(t *testing.T) {
+	// Started from the picker; the session was in p3. The TUI comes back on p3.
+	m, err := New(newSource(t), false, Options{Return: &Return{Key: "p3", Notice: "Parked. Press enter to talk to the concierge."}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if m.screen != scrProject || m.key != "p3" || m.tab != tabBrief || m.actCur != 1 {
+		t.Fatalf("screen=%v key=%q tab=%v cur=%d", m.screen, m.key, m.tab, m.actCur)
+	}
+	if v := m.View(); !strings.Contains(v, "Parked. Press enter") || m.statusErr {
+		t.Fatalf("notice missing or shown as an error:\n%s", v)
+	}
+	if !press(m, "enter") || m.Result() != (Result{ProjectKey: "p3", Action: 1}) {
+		t.Fatalf("enter should take the preselected action, got %+v", m.Result())
+	}
+	w, _ := New(newSource(t), true, Options{Return: &Return{Key: "", Notice: "Session ended without a handoff.", Warn: true}})
+	if !w.statusErr || !strings.Contains(w.View(), "Session ended without a handoff.") {
+		t.Fatal("a warning notice should show as a warning")
+	}
+	press(w, "esc")
+	if w.screen != scrPicker {
+		t.Fatal("esc should still lead to the picker")
+	}
+}
+
 func TestBacklog_StatusAndPriorityWriteThroughStore(t *testing.T) {
 	src := newSource(t, "one", "two")
 	m, _ := New(src, true, Options{})
