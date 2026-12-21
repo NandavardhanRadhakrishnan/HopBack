@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "id": "20261128T120238Z-170ddc",
+  "project_id": "4b385f4a-3302-465b-ae06-1422fa4c5b67",
+  "role": "build",
+  "agent": "claude-code",
+  "native_session_id": "44b73095-9e14-4c54-8e39-88e5862271cb",
+  "name": "hopback build: T-15 Return to the TUI after an agent session",
+  "objective_task_id": "T-15",
+  "status": "parked",
+  "launched": true,
+  "started_at": "2026-11-28T12:02:38.9420857Z",
+  "ended_at": "2026-11-28T12:32:07.0628451Z",
+  "parked_at": "2026-11-28T12:31:32.183223Z",
+  "handoff": "sessions/20261128T120238Z-170ddc.md",
+  "checkpoints": [
+    {
+      "at": "2026-11-28T12:07:16.2652357Z",
+      "file": "sessions/20261128T120238Z-170ddc.checkpoint-1.md"
+    }
+  ]
+}

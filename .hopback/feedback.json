@@ -30,6 +30,46 @@
       "updated_at": "2026-11-28T10:33:09.6205938Z",
       "source_session": "20261128T091624Z-743e26",
       "recorded_by": "claude-code"
+    },
+    {
+      "id": "F-3",
+      "type": "bug",
+      "text": "the tui does not showup when u finsihed talking to a sesh and exitout there is the next task asking thing ryt that is still the older version (after a session exits, Hopback shows the plain 'Parked. Talk to the concierge about what's next? [Y/n]' prompt instead of returning to the TUI)",
+      "about": [
+        "T-9"
+      ],
+      "status": "converted",
+      "converted_to": [
+        "T-15"
+      ],
+      "created_at": "2026-11-28T11:59:48.8193666Z",
+      "updated_at": "2026-11-28T12:01:18.7117266Z",
+      "source_session": "20261128T115748Z-3420fb",
+      "recorded_by": "claude-code"
+    },
+    {
+      "id": "F-4",
+      "type": "bug",
+      "text": "it does work but it still does flash back to the terminal from where hopback was called, is there a way that claude's exit goes directly into hopback",
+      "about": [
+        "T-15"
+      ],
+      "status": "dismissed",
+      "note": "Developer: 'not a big deal', leave it. Tried holding a blank alternate screen the moment the agent exits; developer still saw the flash, so it was reverted. Unverified suspects if revisited: Bubble Tea restores the console output mode on exit (VT processing may be off when Hopback writes the escape), and Claude Code's own shutdown runs after its UI is gone, before Hopback sees the exit.",
+      "created_at": "2026-11-28T12:20:51.2593611Z",
+      "updated_at": "2026-11-28T12:30:53.8256334Z",
+      "source_session": "20261128T120238Z-170ddc",
+      "recorded_by": "claude-code"
+    },
+    {
+      "id": "F-5",
+      "type": "question",
+      "text": "can u check if hopback is compatible with codex currently ?",
+      "status": "answered",
+      "answer": "Partial support. Codex can use Hopback project commands, but this session is unknown and the CLI only wires the Claude adapter for detection, launch and resume.",
+      "created_at": "2026-12-21T10:48:50.4436732Z",
+      "updated_at": "2026-12-21T10:48:50.4436732Z",
+      "recorded_by": "unknown"
     }
   ]
 }

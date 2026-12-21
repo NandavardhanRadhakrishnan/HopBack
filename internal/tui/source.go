@@ -37,7 +37,16 @@ type Action struct {
 
 // Options adjusts how the TUI looks.
 type Options struct {
-	Icons IconSet // zero value: Nerd Font icons
+	Icons  IconSet // zero value: Nerd Font icons
+	Return *Return // reopen a project after a session; nil opens as usual
+}
+
+// Return reopens a project's screen when the TUI comes back after a session
+// ended. The Source's view decides which action is preselected (its Default).
+type Return struct {
+	Key    string // the project, as passed to Source.Load
+	Notice string // shown in the status line; may be empty
+	Warn   bool   // show Notice as a warning
 }
 
 // Source is what the TUI reads from and writes through. The CLI implements

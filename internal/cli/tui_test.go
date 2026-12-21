@@ -1,7 +1,6 @@
 package cli
 
 import (
-	"bufio"
 	"strings"
 	"testing"
 
@@ -63,43 +62,134 @@ func TestTUISource_ApplyIsAttributedToHuman(t *testing.T) {
 	}
 }
 
-func stubTUI(t *testing.T, fn func(src tui.Source, inProject bool, icons tui.IconSet) (tui.Result, error)) {
+func stubTUI(t *testing.T, fn func(src tui.Source, inProject bool, opts tui.Options) (tui.Result, error)) {
 	t.Helper()
 	orig := runTUIProgram
 	runTUIProgram = fn
 	t.Cleanup(func() { runTUIProgram = orig })
 }
 
-func TestRunTUI_ChosenActionLaunches(t *testing.T) {
+// tuiRun is one TUI showing as the stub saw it.
+type tuiRun struct {
+	ret  *tui.Return
+	view tui.ProjectView
+}
+
+// stubTUIPicks stubs a TUI that opens the project (or the one it returns
+// to), records what it showed, and picks the actions in picks in turn
+// (-2 picks the view's default); it quits once picks run out.
+func stubTUIPicks(t *testing.T, picks ...int) *[]tuiRun {
+	t.Helper()
+	var runs []tuiRun
+	stubTUI(t, func(src tui.Source, inProject bool, opts tui.Options) (tui.Result, error) {
+		key := ""
+		if opts.Return != nil {
+			key = opts.Return.Key
+		}
+		v, err := src.Load(key)
+		if err != nil {
+			return tui.Result{}, err
+		}
+		runs = append(runs, tuiRun{ret: opts.Return, view: v})
+		if len(runs) > len(picks) {
+			return tui.Result{Action: -1}, nil
+		}
+		pick := picks[len(runs)-1]
+		if pick == -2 {
+			pick = v.Default
+		}
+		return tui.Result{ProjectKey: key, Action: pick}, nil
+	})
+	return &runs
+}
+
+func TestRunTUI_ParkReturnsToTUIWithConciergePreselected(t *testing.T) {
 	app, f, _ := newApp(t, nil)
 	f.Scenarios = []string{"park"}
 	seedMidFeature(t, app)
-	stubTUI(t, func(src tui.Source, inProject bool, _ tui.IconSet) (tui.Result, error) {
-		if !inProject {
-			t.Error("started inside the project")
-		}
-		if _, err := src.Load(""); err != nil {
-			return tui.Result{}, err
-		}
-		return tui.Result{ProjectKey: "", Action: 0}, nil
-	})
+	runs := stubTUIPicks(t, 0)
 	var out strings.Builder
 	app.In, app.Out, app.Err = strings.NewReader(""), &out, &out
-	app.in = bufio.NewReader(strings.NewReader("n\n")) // decline the concierge after parking
 	if err := app.runTUI(true); err != nil {
 		t.Fatal(err)
 	}
 	if len(f.Specs) != 1 || f.Specs[0].Role != "build" || !strings.Contains(f.Specs[0].OpeningPrompt, "T-1") {
 		t.Fatalf("specs = %+v", f.Specs)
 	}
-	if !strings.Contains(out.String(), "Parked. Talk to the concierge") {
-		t.Fatalf("after-session prompt missing: %s", out.String())
+	if strings.Contains(out.String(), "[Y/n]") {
+		t.Fatalf("plain prompt shown under the TUI: %s", out.String())
+	}
+	if len(*runs) != 2 {
+		t.Fatalf("TUI shown %d times, want 2", len(*runs))
+	}
+	r := (*runs)[1]
+	if r.ret == nil || r.ret.Key != "" || r.ret.Warn || !strings.Contains(r.ret.Notice, "Parked.") {
+		t.Fatalf("return = %+v", r.ret)
+	}
+	if r.view.Actions[r.view.Default].Kind != "concierge" {
+		t.Fatalf("default = %d in %+v", r.view.Default, r.view.Actions)
+	}
+}
+
+func TestRunTUI_ParkConciergeBuildLoop(t *testing.T) {
+	app, f, _ := newApp(t, nil)
+	f.Scenarios = []string{"park", "next", "exit"}
+	seedMidFeature(t, app)
+	runs := stubTUIPicks(t, -2, -2, -2)
+	var out strings.Builder
+	app.In, app.Out, app.Err = strings.NewReader(""), &out, &out
+	if err := app.runTUI(true); err != nil {
+		t.Fatal(err)
+	}
+	if len(f.Specs) != 3 || f.Specs[0].Role != "build" || f.Specs[1].Role != "concierge" || f.Specs[2].Role != "build" ||
+		!strings.Contains(f.Specs[2].OpeningPrompt, "T-1") {
+		t.Fatalf("specs = %+v", f.Specs)
+	}
+	if len(*runs) != 4 {
+		t.Fatalf("TUI shown %d times, want 4", len(*runs))
+	}
+	afterConcierge := (*runs)[2]
+	if !strings.Contains(afterConcierge.ret.Notice, "The concierge picked T-1 Auth") ||
+		afterConcierge.view.Actions[afterConcierge.view.Default].Kind != "build" {
+		t.Fatalf("after concierge: %+v %+v", afterConcierge.ret, afterConcierge.view)
+	}
+	last := (*runs)[3].ret
+	if last == nil || !last.Warn || !strings.Contains(last.Notice, "Session ended without a handoff") {
+		t.Fatalf("after unparked build: %+v", last)
+	}
+	if strings.Contains(out.String(), "Session ended without a handoff") {
+		t.Fatal("notice printed outside the TUI")
+	}
+}
+
+func TestPreselect_ConciergePickDifferentFromCurrentFeature(t *testing.T) {
+	app, _, _ := newApp(t, nil)
+	seedMidFeature(t, app)
+	if _, e, code := run(app, "", "task", "add", "--title", "Billing", "--origin", "user"); code != 0 {
+		t.Fatal(e)
+	}
+	src := newTUISource(app)
+	pc, err := src.ctx("")
+	if err != nil {
+		t.Fatal(err)
+	}
+	snap, err := pc.Store.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	src.follow[""] = followUp{kind: "build", task: findTask(snap.Backlog.Items, "T-2")}
+	v, err := src.Load("")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if v.Default != 0 || v.Actions[0].Label != "Start building: T-2 Billing" || !strings.HasPrefix(v.Actions[1].Label, "Continue building: T-1") {
+		t.Fatalf("actions = %+v default %d", v.Actions, v.Default)
 	}
 }
 
 func TestRunTUI_QuitLaunchesNothing(t *testing.T) {
 	app, f, _ := newApp(t, nil)
-	stubTUI(t, func(tui.Source, bool, tui.IconSet) (tui.Result, error) { return tui.Result{Action: -1}, nil })
+	stubTUI(t, func(tui.Source, bool, tui.Options) (tui.Result, error) { return tui.Result{Action: -1}, nil })
 	if err := app.runTUI(true); err != nil {
 		t.Fatal(err)
 	}

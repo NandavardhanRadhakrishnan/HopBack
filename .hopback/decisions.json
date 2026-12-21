@@ -148,6 +148,49 @@
       "decided_at": "2026-11-28T11:31:38.2556302Z",
       "source_session": "20261128T112913Z-20be23",
       "recorded_by": "claude-code"
+    },
+    {
+      "id": "D-9",
+      "title": "Next build and T-2 scope",
+      "status": "superseded",
+      "context": "Concierge 2026-11-28. T-2 bundles (a) git facts at session end, (b) background reopen of the native conversation to write the missing handoff, (c) recovery with a different agent, which needs T-3. The concierge suggested building only (a) plus surfacing interrupted sessions in the brief, and splitting (b) and (c) out.",
+      "options": [
+        {
+          "name": "T-2 slice",
+          "tradeoffs": "cheap, agent-agnostic, quick; defers background reopen and cross-agent recovery"
+        },
+        {
+          "name": "T-2 whole",
+          "tradeoffs": "complete recovery story; larger, (b) is adapter-specific and costs tokens, (c) waits on T-3"
+        },
+        {
+          "name": "T-3 first",
+          "tradeoffs": "proves agent-agnostic core and gives a usage fallback; bigger build"
+        },
+        {
+          "name": "T-12 first",
+          "tradeoffs": "small quick win"
+        }
+      ],
+      "decision": "Build T-2 whole next, kept as one task.",
+      "rationale": "Developer's choice: keep the full recovery scope together rather than splitting it. Cross-agent recovery (part c) needs a second adapter, so the build agent should design it against the Adapter interface and bring that dependency on T-3 back to the developer rather than deciding it alone.",
+      "created_at": "2026-11-28T11:59:03.816804Z",
+      "decided_at": "2026-11-28T11:59:03.816804Z",
+      "source_session": "20261128T115748Z-3420fb",
+      "recorded_by": "claude-code"
+    },
+    {
+      "id": "D-10",
+      "title": "Build order: T-15, then T-3, then T-2",
+      "status": "decided",
+      "context": "D-9 put T-2 (kept whole) next. Its cross-agent recovery part needs a second adapter, and T-15 (return to the TUI after a session) was since put first.",
+      "decision": "Build T-15 first, then T-3 (Codex adapter), then T-2 (kept whole).",
+      "rationale": "Developer's call: T-2 needs a cross-agent adapter, so build T-3 before it. T-2 stays one task per D-9.",
+      "supersedes": "D-9",
+      "created_at": "2026-11-28T12:01:43.9545264Z",
+      "decided_at": "2026-11-28T12:01:43.9545264Z",
+      "source_session": "20261128T115748Z-3420fb",
+      "recorded_by": "claude-code"
     }
   ]
 }
