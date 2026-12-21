@@ -149,12 +149,12 @@ func (m *Model) footer(status string, isErr bool, hints []hint) []string {
 		st = stAccent.Render(gOK.in(m.icons)) + " " + status
 	}
 	var parts []string
-	if _, ok := m.src.(AgentSource); ok && m.switcher == nil {
-		label := "agent"
+	if _, ok := m.src.(AgentSource); ok && m.switcher == nil && !(m.screen == scrPicker && m.filtering) {
+		label := "harness"
 		if m.screen != scrPicker && m.view.Agent != "" {
 			label += " " + m.view.Agent
 		}
-		hints = append([]hint{{"F2", label}}, hints...)
+		hints = append([]hint{{"h", label}}, hints...)
 	}
 	for _, h := range hints {
 		parts = append(parts, stAccent.Render(h.key)+" "+stMuted.Render(h.does))

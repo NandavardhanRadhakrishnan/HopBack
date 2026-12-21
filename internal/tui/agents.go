@@ -62,7 +62,7 @@ func (m *Model) openAgents() {
 func (m *Model) switchAgent(key string) {
 	sw := m.switcher
 	switch key {
-	case "esc", "q", "f2":
+	case "esc", "q", "h", "H":
 		m.switcher = nil
 	case "up", "k":
 		sw.cur = max(0, sw.cur-1)

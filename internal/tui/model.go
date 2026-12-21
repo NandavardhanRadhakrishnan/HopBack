@@ -164,7 +164,7 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.switchAgent(msg.String())
 			return m, nil
 		}
-		if msg.String() == "f2" {
+		if (msg.String() == "h" || msg.String() == "H") && !(m.screen == scrPicker && m.filtering) {
 			m.openAgents()
 			return m, nil
 		}

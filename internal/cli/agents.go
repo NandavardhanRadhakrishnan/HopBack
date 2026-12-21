@@ -114,7 +114,7 @@ func (s *tuiSource) SelectAgent(id, name, expected string) error {
 		return err
 	}
 	if current.Name() != expected {
-		return errors.New("agent changed in another window; press F2 to choose again")
+		return errors.New("agent changed in another window; press h to choose again")
 	}
 	if err := fsutil.WriteFileAtomic(path, []byte(name+"\n"), 0600); err != nil {
 		return err

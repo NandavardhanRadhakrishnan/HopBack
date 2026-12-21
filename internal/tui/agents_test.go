@@ -3,8 +3,6 @@ package tui
 import (
 	"strings"
 	"testing"
-
-	tea "github.com/charmbracelet/bubbletea"
 )
 
 type switchSource struct {
@@ -26,14 +24,16 @@ func TestGlobalSwitcher(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	f2 := func() { m.Update(tea.KeyMsg{Type: tea.KeyF2}) }
-	m.filter = "gamma"
-	f2()
+	press(m, "/", "h", "H")
+	if m.filter != "hH" || m.switcher != nil {
+		t.Fatal("agent shortcut intercepted filter input")
+	}
+	press(m, "esc", "/", "g", "a", "enter", "h")
 	if !strings.Contains(m.View(), "gamma") {
 		t.Fatal(m.View())
 	}
 	press(m, "down", "enter")
-	if s.id != "p3" || s.selected != "two" || m.filter != "gamma" {
+	if s.id != "p3" || s.selected != "two" || m.filter != "ga" {
 		t.Fatal(s.id, s.selected)
 	}
 	m, err = New(s, true, Options{})
@@ -42,7 +42,7 @@ func TestGlobalSwitcher(t *testing.T) {
 	}
 	for _, tab := range []tab{tabBrief, tabBacklog, tabDecisions, tabFeedback} {
 		m.tab = tab
-		f2()
+		press(m, "h")
 		if !strings.Contains(m.View(), "Choose agent") {
 			t.Fatal(m.View())
 		}
@@ -52,9 +52,13 @@ func TestGlobalSwitcher(t *testing.T) {
 		}
 	}
 	m.tab = tabBacklog
-	press(m, "s")
+	press(m, "H")
+	if m.switcher == nil {
+		t.Fatal("uppercase H did not open switcher")
+	}
+	press(m, "h", "s")
 	choice := m.choice
-	f2()
+	press(m, "h")
 	press(m, "down", "enter")
 	if choice == nil || m.choice != choice || s.id != "p1" || s.applies != 0 {
 		t.Fatal("lost pending edit")

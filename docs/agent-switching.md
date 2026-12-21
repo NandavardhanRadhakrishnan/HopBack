@@ -1,6 +1,6 @@
 # Switching agents
 
-Run `hopback` and press **F2** on any screen. On the project list, highlight the project first. Choose an installed agent with the arrow keys and press **Enter** to save or **Esc** to cancel. Switching keeps the current view and does not start a session.
+Run `hopback` and press **h** for harness on any screen. While typing a project filter, press **Enter** to finish filtering first. Use **a** to toggle closed items in the backlog, decisions and feedback tabs. On the project list, highlight the project first. Choose an installed agent with the arrow keys and press **Enter** to save or **Esc** to cancel. Switching keeps the current view and does not start a session.
 
 Hopback remembers the choice on this machine in `$HOPBACK_HOME/agents/<project-id>.txt`. The default home is `~/.hopback`. Projects without a saved choice use Claude Code.
 
