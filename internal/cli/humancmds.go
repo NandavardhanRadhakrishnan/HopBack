@@ -34,7 +34,8 @@ func (a *App) openHuman(projectArg string) (*projectCtx, error) {
 	if _, err := pc.Sessions.Reconcile(); err != nil {
 		return nil, err
 	}
-	return pc, nil
+	pc.Selected, err = a.preferred(pc.Store.Project.ID)
+	return pc, err
 }
 
 func (a *App) briefInput(pc *projectCtx) (brief.Input, error) {
@@ -47,7 +48,10 @@ func (a *App) briefInput(pc *projectCtx) (brief.Input, error) {
 		return brief.Input{}, err
 	}
 	in := brief.Input{Project: pc.Store.Project, Snapshot: snap, Sessions: sessions, Now: a.Now(),
-		AgentNames: map[string]string{a.Adapter.Name(): a.Adapter.DisplayName()}}
+		AgentNames: map[string]string{}}
+	for _, ad := range a.adapters() {
+		in.AgentNames[ad.Name()] = ad.DisplayName()
+	}
 	cv, err := latestCheckpoint(pc, "")
 	if err != nil {
 		return brief.Input{}, err
@@ -63,7 +67,7 @@ func (a *App) briefInput(pc *projectCtx) (brief.Input, error) {
 }
 
 func (a *App) launcherFor(pc *projectCtx) *launcher.Launcher {
-	l := &launcher.Launcher{Store: pc.Store, Sessions: pc.Sessions, Adapter: a.Adapter, Stdout: a.Out, Stderr: a.Err}
+	l := &launcher.Launcher{Store: pc.Store, Sessions: pc.Sessions, Adapter: pc.Selected, Stdout: a.Out, Stderr: a.Err}
 	// Hand the agent the real terminal. Any other reader is shared with
 	// Hopback's own prompts and must not be drained by the child process.
 	if f, ok := a.In.(*os.File); ok {
@@ -83,12 +87,20 @@ func (a *App) initCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			p, created, err := project.Init(root, project.InitOptions{Name: name, Installers: []func(string) error{a.Adapter.Install}}, a.Now())
-			if err != nil && !errors.Is(err, agent.ErrNotOwned) {
-				return err
+			var installers []func(string) error
+			for _, ad := range a.adapters() {
+				installers = append(installers, func(root string) error {
+					err := ad.Install(root)
+					if errors.Is(err, agent.ErrNotOwned) {
+						fmt.Fprintf(a.Err, "warning: %v\n", err)
+						return nil
+					}
+					return err
+				})
 			}
+			p, created, err := project.Init(root, project.InitOptions{Name: name, Installers: installers}, a.Now())
 			if err != nil {
-				fmt.Fprintf(a.Err, "warning: %v\n", err)
+				return err
 			}
 			if err := registry.Register(a.Home, registry.Entry{ID: p.ID, Name: p.Name, Path: root, RegisteredAt: a.Now().UTC()}); err != nil {
 				return err
@@ -283,7 +295,12 @@ func (a *App) resumeCmd() *cobra.Command {
 					return err
 				}
 				if last != nil && last.NativeSessionID != "" {
-					out, err := a.launcherFor(pc).Reopen(*last)
+					l := a.launcherFor(pc)
+					l.Adapter = a.original(last.Agent)
+					if l.Adapter == nil {
+						return fmt.Errorf("unknown original agent %q; use resume --fresh", last.Agent)
+					}
+					out, err := l.Reopen(*last)
 					return a.afterSession(pc, out, err)
 				}
 				fmt.Fprintln(a.Out, "The last build session can't be reopened; starting a fresh build session.")

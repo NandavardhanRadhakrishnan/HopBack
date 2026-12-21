@@ -7,8 +7,11 @@
   "native_session_id": "44b73095-9e14-4c54-8e39-88e5862271cb",
   "name": "hopback build (reopened)",
   "objective_task_id": "T-15",
-  "status": "active",
+  "status": "parked",
   "launched": true,
   "resumed_from": "20261128T120238Z-170ddc",
-  "started_at": "2026-12-21T10:51:06.552964Z"
+  "started_at": "2026-12-21T10:51:06.552964Z",
+  "ended_at": "2026-12-21T10:54:55.4421631Z",
+  "parked_at": "2026-12-21T10:54:42.8073963Z",
+  "handoff": "sessions/20261221T105106Z-207d5e.md"
 }

@@ -21,6 +21,7 @@ type ProjectRow struct {
 
 // ProjectView is everything the project screen shows.
 type ProjectView struct {
+	Agent    string
 	ID       string // the project ID, matched against ProjectRow.Key
 	Name     string
 	Brief    string // the rendered status brief, plain text

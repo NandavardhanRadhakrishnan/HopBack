@@ -126,18 +126,27 @@ func (a *App) menuFor(pc *projectCtx) (menu, error) {
 	if obj != nil {
 		build.label = "Continue building: " + obj.ID + " " + obj.Title
 	}
+	if len(a.Others) > 0 {
+		build.label += " (" + pc.Selected.DisplayName() + ")"
+	}
 	items := []menuItem{build}
 	if last, err := pc.Sessions.LatestBuild(); err != nil {
 		return menu{}, err
-	} else if last != nil && last.NativeSessionID != "" {
+	} else if last != nil && last.NativeSessionID != "" && a.original(last.Agent) != nil {
+		reopen := a.launcherFor(pc)
+		reopen.Adapter = a.original(last.Agent)
 		prev := *last
 		items = append(items, menuItem{
-			label: fmt.Sprintf("Reopen last build conversation (%s, %s)", a.Adapter.DisplayName(), brief.Ago(a.Now(), prev.LastActivity())),
+			label: fmt.Sprintf("Reopen last build conversation (%s, %s)", reopen.Adapter.DisplayName(), brief.Ago(a.Now(), prev.LastActivity())),
 			kind:  "reopen",
-			run:   func() (launcher.Outcome, error) { return l.Reopen(prev) },
+			run:   func() (launcher.Outcome, error) { return reopen.Reopen(prev) },
 		})
 	}
-	items = append(items, menuItem{label: "Talk to the concierge", kind: "concierge", run: l.Concierge})
+	label := "Talk to the concierge"
+	if len(a.Others) > 0 {
+		label += " (" + pc.Selected.DisplayName() + ")"
+	}
+	items = append(items, menuItem{label: label, kind: "concierge", run: l.Concierge})
 	def := len(items) - 1 // the concierge
 	if b.Mode == "mid_feature" && !b.Empty {
 		def = 0

@@ -65,6 +65,7 @@ type Model struct {
 	grab      []string // task IDs in their new order while a task is grabbed
 	grabID    string
 	choice    *choice
+	switcher  *agentSwitcher
 
 	status    string
 	statusErr bool
@@ -158,6 +159,14 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.KeyMsg:
 		if msg.String() == "ctrl+c" {
 			return m.quit()
+		}
+		if m.switcher != nil {
+			m.switchAgent(msg.String())
+			return m, nil
+		}
+		if (msg.String() == "h" || msg.String() == "H") && !(m.screen == scrPicker && m.filtering) {
+			m.openAgents()
+			return m, nil
 		}
 		if m.screen == scrPicker {
 			return m.updatePicker(msg)

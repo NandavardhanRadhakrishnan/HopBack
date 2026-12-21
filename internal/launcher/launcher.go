@@ -56,7 +56,7 @@ func (l *Launcher) Build(objective *model.Task) (Outcome, error) {
 	if err := l.Adapter.Available(); err != nil {
 		return Outcome{}, err
 	}
-	s := model.Session{Role: "build", NativeSessionID: model.NewUUID(), Name: "hopback build"}
+	s := model.Session{Role: "build", NativeSessionID: l.Adapter.NewNativeID(), Name: "hopback build"}
 	if objective != nil {
 		s.ObjectiveTaskID = objective.ID
 		s.Name = "hopback build: " + objective.ID + " " + truncate(objective.Title, 40)
@@ -66,6 +66,9 @@ func (l *Launcher) Build(objective *model.Task) (Outcome, error) {
 
 // Reopen resumes the agent's own conversation for a previous build session.
 func (l *Launcher) Reopen(prev model.Session) (Outcome, error) {
+	if prev.NativeSessionID == "" || (prev.Agent != "" && prev.Agent != l.Adapter.Name()) {
+		return Outcome{}, fmt.Errorf("cannot reopen session %s with %s", prev.ID, l.Adapter.DisplayName())
+	}
 	if err := l.Adapter.Available(); err != nil {
 		return Outcome{}, err
 	}
@@ -96,7 +99,7 @@ func (l *Launcher) Concierge() (Outcome, error) {
 		}
 		changes = brief.ChangesSince(evs, since, 30)
 	}
-	s := model.Session{Role: "concierge", NativeSessionID: model.NewUUID(), Name: "hopback concierge: " + l.Store.Project.Name}
+	s := model.Session{Role: "concierge", NativeSessionID: l.Adapter.NewNativeID(), Name: "hopback concierge: " + l.Store.Project.Name}
 	return l.run(s, agent.LaunchSpec{RoleInstructions: protocol.ConciergeInstructions(),
 		OpeningPrompt: protocol.ConciergePrompt(changes, last == nil)})
 }

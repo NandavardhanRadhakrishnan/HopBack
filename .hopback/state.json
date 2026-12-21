@@ -1,26 +1,22 @@
 {
   "schema_version": 1,
-  "revision": 24,
-  "updated_at": "2026-12-21T10:54:10.4579733Z",
+  "revision": 27,
+  "updated_at": "2026-12-21T11:17:49.8630154Z",
   "updated_by": {
-    "session": "20261221T105106Z-207d5e",
-    "agent": "claude-code"
+    "session": "20261221T110304Z-8cab2d",
+    "agent": "codex"
   },
   "project_status": "active",
-  "mode": "between_features",
-  "bottom_line": "T-15 is merged (PR #7): after an agent session exits, Hopback reopens the TUI on that project with the follow-up preselected instead of the plain [Y/n] prompts. bin/hopback.exe is rebuilt from main.",
-  "recommended_next": {
+  "mode": "mid_feature",
+  "bottom_line": "T-3 adds Codex and per-project agent selection. Press h for harness. T-16 is the next planning discussion.",
+  "current_feature": {
     "task_id": "T-3",
-    "reason": "Codex adapter: proves the agent-agnostic core and is needed for T-2's cross-agent recovery."
+    "why": "Allow Codex builds and planning alongside Claude Code.",
+    "stopped_at": "Changed the switcher shortcut and preserved a for show all.",
+    "next_step": "Merge and rebuild from main."
   },
-  "alternatives": [
-    {
-      "task_id": "T-2",
-      "reason": "Session recovery, kept whole; after T-3, which it depends on."
-    },
-    {
-      "task_id": "T-12",
-      "reason": "Small quick win: task reorder --after."
-    }
-  ]
+  "recommended_next": {
+    "task_id": "T-16",
+    "reason": "Discuss the switcher and task-specific agent, model and effort choices before further implementation."
+  }
 }

@@ -191,6 +191,17 @@
       "decided_at": "2026-11-28T12:01:43.9545264Z",
       "source_session": "20261128T115748Z-3420fb",
       "recorded_by": "claude-code"
+    },
+    {
+      "id": "D-11",
+      "title": "How should developers switch agents?",
+      "status": "decided",
+      "decision": "Provide a global switcher on every TUI screen and remember the selection per project on this machine.",
+      "rationale": "The developer wants to switch from anywhere while keeping different preferences for different projects.",
+      "created_at": "2026-12-21T11:04:46.6031718Z",
+      "decided_at": "2026-12-21T11:04:46.6031718Z",
+      "source_session": "20261221T110304Z-8cab2d",
+      "recorded_by": "codex"
     }
   ]
 }
