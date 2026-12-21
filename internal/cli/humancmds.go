@@ -34,7 +34,7 @@ func (a *App) openHuman(projectArg string) (*projectCtx, error) {
 	if _, err := pc.Sessions.Reconcile(); err != nil {
 		return nil, err
 	}
-	pc.Selected, err = a.preferred(pc.Store.Project.ID)
+	pc.Prefs, err = a.preferences(pc.Store.Project.ID)
 	return pc, err
 }
 
@@ -66,8 +66,33 @@ func (a *App) briefInput(pc *projectCtx) (brief.Input, error) {
 	return in, nil
 }
 
+func (a *App) fresh(pc *projectCtx, task *model.Task, planning bool) (launcher.Outcome, error) {
+	p, err := a.preferences(pc.Store.Project.ID)
+	if err != nil {
+		return launcher.Outcome{}, err
+	}
+	id := ""
+	if task != nil {
+		id = task.ID
+	}
+	settings := p.Resolve(id)
+	l := a.launcherFor(pc)
+	l.Adapter = a.adapter(settings.Harness)
+	if settings.Model != "" || settings.Effort != "" {
+		checked, warning := settings.Checked(agent.Discover(l.Adapter, pc.Root))
+		if warning != "" {
+			fmt.Fprintln(a.Err, warning)
+		}
+		l.Settings = checked
+	}
+	if planning {
+		return l.Concierge()
+	}
+	return l.Build(task)
+}
+
 func (a *App) launcherFor(pc *projectCtx) *launcher.Launcher {
-	l := &launcher.Launcher{Store: pc.Store, Sessions: pc.Sessions, Adapter: pc.Selected, Stdout: a.Out, Stderr: a.Err}
+	l := &launcher.Launcher{Store: pc.Store, Sessions: pc.Sessions, Adapter: a.adapter(pc.Prefs.Harness), Stdout: a.Out, Stderr: a.Err}
 	// Hand the agent the real terminal. Any other reader is shared with
 	// Hopback's own prompts and must not be drained by the child process.
 	if f, ok := a.In.(*os.File); ok {
@@ -317,7 +342,7 @@ func (a *App) startBuild(pc *projectCtx) error {
 	if err != nil {
 		return err
 	}
-	out, err := a.launcherFor(pc).Build(objective(snap))
+	out, err := a.fresh(pc, objective(snap), false)
 	return a.afterSession(pc, out, err)
 }
 
@@ -331,7 +356,7 @@ func (a *App) conciergeCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			out, err := a.launcherFor(pc).Concierge()
+			out, err := a.fresh(pc, nil, true)
 			return a.afterSession(pc, out, err)
 		},
 	}

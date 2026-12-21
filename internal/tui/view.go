@@ -13,7 +13,13 @@ import (
 )
 
 // bodyHeight is the number of lines between the header and the status line.
-func (m *Model) bodyHeight() int { return max(m.height-5, 3) }
+func (m *Model) footerHeight() int {
+	if m.switcher != nil {
+		return 6
+	}
+	return 2
+}
+func (m *Model) bodyHeight() int { return max(m.height-3-m.footerHeight(), 3) }
 
 // briefHeight leaves room under the brief for the rule and the action menu.
 func (m *Model) briefHeight() int { return max(m.bodyHeight()-1-len(m.view.Actions), 2) }
@@ -121,9 +127,7 @@ func (m *Model) rule() string { return stLine.Render(strings.Repeat("─", max(m
 
 func (m *Model) View() string {
 	var lines []string
-	if m.switcher != nil {
-		lines = m.viewAgents()
-	} else if m.screen == scrPicker {
+	if m.screen == scrPicker {
 		lines = m.viewPicker()
 	} else {
 		lines = m.viewProject()
@@ -139,6 +143,9 @@ func (m *Model) View() string {
 type hint struct{ key, does string }
 
 func (m *Model) footer(status string, isErr bool, hints []hint) []string {
+	if m.switcher != nil {
+		return m.viewAgents()
+	}
 	var st string
 	switch {
 	case status != "" && isErr:
@@ -166,7 +173,7 @@ func (m *Model) footer(status string, isErr bool, hints []hint) []string {
 
 func (m *Model) viewPicker() []string {
 	var lines []string
-	big := m.height >= 16 && m.width >= wordmarkWidth+2
+	big := m.height-m.footerHeight() >= 14 && m.width >= wordmarkWidth+2
 	if big {
 		lines = append(lines, "")
 		for _, l := range renderWordmark() {
@@ -176,7 +183,7 @@ func (m *Model) viewPicker() []string {
 	} else {
 		lines = append(lines, m.headerBar("projects", ""), "")
 	}
-	h := max(m.height-len(lines)-2, 3)
+	h := max(m.height-len(lines)-m.footerHeight(), 3)
 	rows := m.visibleRows()
 	switch {
 	case len(m.rows) == 0:
@@ -212,7 +219,7 @@ func (m *Model) viewPicker() []string {
 		}
 		lines = append(lines, m.table(cols, cells, m.pickCur, false, &m.off[0], h)...)
 	}
-	lines = pad(lines, m.height-2)
+	lines = pad(lines, m.height-m.footerHeight())
 	status, isErr := m.status, m.statusErr
 	hints := []hint{{"↑↓", "select"}, {"enter", "open"}, {"/", "filter"}, {"ctrl+r", "reload"}, {"q", "quit"}}
 	if m.filtering {
@@ -507,7 +514,21 @@ func (m *Model) viewList(h int) []string {
 			{title: "Updated", width: 11, drop: 4},
 			{title: "", width: 1, drop: 1, hideEmpty: true},
 		}
-		for i, x := range m.tasks() {
+		tasks := m.tasks()
+		launchWidth := 0
+		labels := make([]string, len(tasks))
+		for i, x := range tasks {
+			labels[i] = m.launchLabel(x.ID)
+			launchWidth = max(launchWidth, ansi.StringWidth(labels[i]))
+		}
+		if launchWidth > 0 {
+			cols[1].drop = 1
+			cols[2].drop = 2
+			cols[3].drop = 3
+			cols[4].min = 10
+			cols = append(cols, col{title: "Harness / Model / Effort", width: min(launchWidth, max(20, m.width-22))})
+		}
+		for i, x := range tasks {
 			title := x.Title
 			switch {
 			case i == m.cur[t] && m.grab != nil:
@@ -522,7 +543,7 @@ func (m *Model) viewList(h int) []string {
 				flag = stReview.Render(gReview.in(m.icons))
 			}
 			rows = append(rows, []string{stMuted.Render(x.ID), m.statusLabel(string(x.Status)), m.priorityLabel(string(x.Priority)),
-				m.kindLabel(string(x.Type)), title, muted(strings.Join(x.DependsOn, ",")), stMuted.Render(ago(x.UpdatedAt)), flag})
+				m.kindLabel(string(x.Type)), title, muted(strings.Join(x.DependsOn, ",")), stMuted.Render(ago(x.UpdatedAt)), flag, muted(labels[i])})
 		}
 	case tabDecisions:
 		cols = []col{

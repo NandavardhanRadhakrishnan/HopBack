@@ -28,9 +28,7 @@ func (c *Claude) Available() error {
 	return nil
 }
 
-// Command builds the claude invocation. It passes only session identity,
-// name, role instructions and the opening prompt; the user's own defaults
-// (model, permission mode, effort, tools) are left alone.
+// Command applies explicit launch settings only to fresh conversations.
 func (c *Claude) Command(spec agent.LaunchSpec) *exec.Cmd {
 	path, err := c.LookPath("claude")
 	if err != nil {
@@ -41,6 +39,12 @@ func (c *Claude) Command(spec agent.LaunchSpec) *exec.Cmd {
 		args = append(args, "--resume", spec.ResumeNativeID)
 	} else {
 		args = append(args, "--session-id", spec.NativeID)
+		if spec.Model != "" {
+			args = append(args, "--model", spec.Model)
+		}
+		if spec.Effort != "" {
+			args = append(args, "--effort", spec.Effort)
+		}
 	}
 	if spec.SessionName != "" {
 		args = append(args, "--name", spec.SessionName)

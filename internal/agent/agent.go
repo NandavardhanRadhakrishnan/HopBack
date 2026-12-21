@@ -13,6 +13,7 @@ var ErrNotOwned = errors.New("file exists and is not managed by Hopback; left un
 
 // LaunchSpec describes one agent session to start or resume.
 type LaunchSpec struct {
+	Model, Effort    string
 	Role             model.Role
 	ProjectDir       string
 	SessionName      string

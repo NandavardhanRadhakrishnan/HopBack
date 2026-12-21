@@ -23,6 +23,7 @@ type Launcher struct {
 	Store    *store.Store
 	Sessions *session.Manager
 	Adapter  agent.Adapter
+	Settings agent.Settings
 	Stdin    io.Reader
 	Stdout   io.Writer
 	Stderr   io.Writer
@@ -130,6 +131,7 @@ func (l *Launcher) run(s model.Session, spec agent.LaunchSpec) (Outcome, error) 
 	spec.Env = append(spec.Env, "HOPBACK_SESSION="+s.ID)
 	if spec.ResumeNativeID == "" {
 		spec.NativeID = s.NativeSessionID
+		spec.Model, spec.Effort = l.Settings.Model, l.Settings.Effort
 	}
 	release := guardInterrupt()
 	cmd := l.Adapter.Command(spec)

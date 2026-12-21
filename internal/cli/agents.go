@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"os"
@@ -11,6 +12,7 @@ import (
 	"github.com/NandavardhanRadhakrishnan/HopBack/internal/agent"
 	"github.com/NandavardhanRadhakrishnan/HopBack/internal/fsutil"
 	"github.com/NandavardhanRadhakrishnan/HopBack/internal/model"
+	"github.com/NandavardhanRadhakrishnan/HopBack/internal/registry"
 	"github.com/NandavardhanRadhakrishnan/HopBack/internal/session"
 	"github.com/NandavardhanRadhakrishnan/HopBack/internal/tui"
 )
@@ -58,46 +60,87 @@ func (a *App) preferencePath(id string) (string, error) {
 	if !filepath.IsLocal(id) || filepath.Base(id) != id || id == "." {
 		return "", fmt.Errorf("invalid project ID %q", id)
 	}
-	return filepath.Join(a.Home, "agents", id+".txt"), nil
+	return filepath.Join(a.Home, "agents", id+".json"), nil
 }
 
-func (a *App) preferred(id string) (agent.Adapter, error) {
+func (a *App) preferences(id string) (agent.Preferences, error) {
+	p := agent.Preferences{SchemaVersion: 1, Harness: a.Adapter.Name(), Defaults: map[string]agent.Settings{}, Tasks: map[string]agent.Settings{}}
 	path, err := a.preferencePath(id)
 	if err != nil {
-		return nil, err
+		return p, err
 	}
 	b, err := os.ReadFile(path)
 	if errors.Is(err, os.ErrNotExist) {
-		return a.Adapter, nil
+		legacy, err := os.ReadFile(strings.TrimSuffix(path, ".json") + ".txt")
+		if errors.Is(err, os.ErrNotExist) {
+			return p, nil
+		}
+		if err != nil {
+			return p, err
+		}
+		p.Harness = strings.TrimSpace(string(legacy))
+	} else if err != nil {
+		return p, err
+	} else {
+		p = agent.Preferences{}
+		if err := json.Unmarshal(b, &p); err != nil {
+			return p, err
+		}
 	}
-	if err != nil {
-		return nil, err
-	}
-	ad := a.adapter(strings.TrimSpace(string(b)))
-	if ad == nil {
-		return nil, fmt.Errorf("unknown saved agent %q", strings.TrimSpace(string(b)))
-	}
-	return ad, nil
+	return p, a.validatePreferences(p)
 }
 
-func (s *tuiSource) AgentChoices(id string) ([]tui.AgentChoice, error) {
-	current, err := s.a.preferred(id)
-	if err != nil {
-		return nil, err
+func (a *App) validatePreferences(p agent.Preferences) error {
+	if p.SchemaVersion != 1 || p.Defaults == nil || p.Tasks == nil || a.adapter(p.Harness) == nil {
+		return errors.New("invalid launch preferences or unknown harness")
 	}
+	for h, d := range p.Defaults {
+		if a.adapter(h) == nil || d.Harness != "" {
+			return fmt.Errorf("invalid defaults for %q", h)
+		}
+	}
+	for id, t := range p.Tasks {
+		if id == "" || (t.Harness != "" && a.adapter(t.Harness) == nil) || (t.Model != "" && t.Harness == "") {
+			return fmt.Errorf("invalid launch preferences for %q", id)
+		}
+	}
+	return nil
+}
+
+func (s *tuiSource) AgentChoices(id string) (agent.Preferences, []tui.AgentChoice, error) {
+	p, err := s.a.preferences(id)
 	var choices []tui.AgentChoice
 	for _, ad := range s.a.adapters() {
-		choices = append(choices, tui.AgentChoice{ID: ad.Name(), Name: ad.DisplayName(), Current: ad.Name() == current.Name(), Available: ad.Available() == nil})
+		choices = append(choices, tui.AgentChoice{ID: ad.Name(), Name: ad.DisplayName(), Available: ad.Available() == nil})
 	}
-	return choices, nil
+	return p, choices, err
 }
 
-func (s *tuiSource) SelectAgent(id, name, expected string) error {
+// Capture the project directory before returning a background command.
+// Bubble Tea may change the active project while discovery is running.
+func (s *tuiSource) Discovery(id, name string) func() agent.Catalog {
 	ad := s.a.adapter(name)
-	if ad == nil {
-		return fmt.Errorf("unknown agent %q", name)
+	for _, pc := range s.pcs {
+		if pc.Store.Project.ID == id {
+			dir := pc.Root
+			return func() agent.Catalog { return agent.Discover(ad, dir) }
+		}
 	}
-	if err := ad.Available(); err != nil {
+	home := s.a.Home
+	return func() agent.Catalog {
+		e, err := registry.Lookup(home, id)
+		if err != nil {
+			return nil
+		}
+		return agent.Discover(ad, e.Path)
+	}
+}
+
+func (s *tuiSource) SavePreferences(id, task string, p agent.Preferences) error {
+	if err := s.a.validatePreferences(p); err != nil {
+		return err
+	}
+	if err := s.a.adapter(p.Resolve(task).Harness).Available(); err != nil {
 		return err
 	}
 	path, err := s.a.preferencePath(id)
@@ -109,22 +152,19 @@ func (s *tuiSource) SelectAgent(id, name, expected string) error {
 		return err
 	}
 	defer lock.Release()
-	current, err := s.a.preferred(id)
+	current, err := s.a.preferences(id)
 	if err != nil {
 		return err
 	}
-	if current.Name() != expected {
-		return errors.New("agent changed in another window; press h to choose again")
+	if current.Revision != p.Revision {
+		return errors.New("preferences changed in another window. Press h to reload")
 	}
-	if err := fsutil.WriteFileAtomic(path, []byte(name+"\n"), 0600); err != nil {
+	p.Revision++
+	data, err := json.MarshalIndent(p, "", "  ")
+	if err != nil {
 		return err
 	}
-	for _, pc := range s.pcs {
-		if pc.Store.Project.ID == id {
-			pc.Selected = ad
-		}
-	}
-	return nil
+	return fsutil.WriteFileAtomic(path, append(data, '\n'), 0600)
 }
 
 // Legacy records without an agent predate the switcher.

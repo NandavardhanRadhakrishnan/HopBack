@@ -25,7 +25,10 @@ func TestProjectAgentSwitchAndReopen(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := src.SelectAgent(v.ID, "second", first.Name()); err != nil {
+	stale := v.Prefs.Clone()
+	p := v.Prefs.Clone()
+	p.Harness = "second"
+	if err := src.SavePreferences(v.ID, "", p); err != nil {
 		t.Fatal(err)
 	}
 	for _, s := range []*tuiSource{src, newTUISource(a)} {
@@ -34,16 +37,21 @@ func TestProjectAgentSwitchAndReopen(t *testing.T) {
 			t.Fatal(view.Agent, err)
 		}
 	}
-	if other, err := a.preferred("another"); err != nil || other != first {
+	if other, err := a.preferences("another"); err != nil || other.Harness != first.Name() {
 		t.Fatal(other, err)
 	}
 	if _, stderr, code := run(a, "", "resume", "--fresh"); code != 0 || len(second.Specs) != 1 {
 		t.Fatal(stderr)
 	}
-	if err := src.SelectAgent(v.ID, first.Name(), first.Name()); err == nil {
+	if err := src.SavePreferences(v.ID, "", stale); err == nil {
 		t.Fatal("overwrote concurrent switch")
 	}
-	if err := src.SelectAgent(v.ID, first.Name(), "second"); err != nil {
+	p, err = a.preferences(v.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	p.Harness = first.Name()
+	if err := src.SavePreferences(v.ID, "", p); err != nil {
 		t.Fatal(err)
 	}
 	if _, stderr, code := run(a, "", "resume"); code != 0 || len(second.Specs) != 2 || second.Specs[1].ResumeNativeID != second.Specs[0].NativeID {
@@ -53,10 +61,15 @@ func TestProjectAgentSwitchAndReopen(t *testing.T) {
 		t.Fatal(stderr)
 	}
 	second.Unavailable = errors.New("offline")
-	if err := src.SelectAgent(v.ID, "second", first.Name()); err == nil {
+	p, err = a.preferences(v.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	p.Harness = "second"
+	if err := src.SavePreferences(v.ID, "", p); err == nil {
 		t.Fatal("saved unavailable agent")
 	}
-	if ad, err := a.preferred(v.ID); err != nil || ad != first {
+	if ad, err := a.preferences(v.ID); err != nil || ad.Harness != first.Name() {
 		t.Fatal(err)
 	}
 }

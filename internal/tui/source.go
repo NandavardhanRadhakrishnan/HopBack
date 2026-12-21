@@ -4,7 +4,10 @@
 // and knows nothing about any particular agent.
 package tui
 
-import "github.com/NandavardhanRadhakrishnan/HopBack/internal/store"
+import (
+	"github.com/NandavardhanRadhakrishnan/HopBack/internal/agent"
+	"github.com/NandavardhanRadhakrishnan/HopBack/internal/store"
+)
 
 // ProjectRow is one line of the project picker.
 type ProjectRow struct {
@@ -21,6 +24,7 @@ type ProjectRow struct {
 
 // ProjectView is everything the project screen shows.
 type ProjectView struct {
+	Prefs    agent.Preferences
 	Agent    string
 	ID       string // the project ID, matched against ProjectRow.Key
 	Name     string

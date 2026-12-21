@@ -34,6 +34,13 @@ func (c *Codex) Command(spec agent.LaunchSpec) *exec.Cmd {
 	var args []string
 	if spec.ResumeNativeID != "" {
 		args = append(args, "resume", spec.ResumeNativeID)
+	} else {
+		if spec.Model != "" {
+			args = append(args, "--model", spec.Model)
+		}
+		if spec.Effort != "" {
+			args = append(args, "-c", fmt.Sprintf("model_reasoning_effort=%q", spec.Effort))
+		}
 	}
 	if prompt := strings.TrimSpace(spec.RoleInstructions + "\n\n" + spec.OpeningPrompt); prompt != "" {
 		args = append(args, "--", prompt)
