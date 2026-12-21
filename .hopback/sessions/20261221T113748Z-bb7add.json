@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "id": "20261221T113748Z-bb7add",
+  "project_id": "4b385f4a-3302-465b-ae06-1422fa4c5b67",
+  "role": "build",
+  "agent": "claude-code",
+  "native_session_id": "c4793df1-5602-4a11-b40a-2dc6d20dd1e0",
+  "name": "hopback build: T-17 Implement the expandable harness switche",
+  "objective_task_id": "T-17",
+  "status": "interrupted",
+  "launched": true,
+  "started_at": "2026-12-21T11:37:48.3177556Z",
+  "ended_at": "2026-12-21T11:37:56.1646268Z"
+}

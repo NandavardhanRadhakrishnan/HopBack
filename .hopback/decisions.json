@@ -202,6 +202,149 @@
       "decided_at": "2026-12-21T11:04:46.6031718Z",
       "source_session": "20261221T110304Z-8cab2d",
       "recorded_by": "codex"
+    },
+    {
+      "id": "D-12",
+      "title": "What does h edit?",
+      "status": "decided",
+      "decision": "On a highlighted backlog task, h edits that task's preferences. Elsewhere it edits the project preference.",
+      "rationale": "The developer chose contextual scope (A) for T-16.",
+      "created_at": "2026-12-21T11:23:32.0614593Z",
+      "decided_at": "2026-12-21T11:23:32.0614593Z",
+      "source_session": "20261221T111954Z-67823a",
+      "recorded_by": "codex"
+    },
+    {
+      "id": "D-13",
+      "title": "Which launch interfaces should the switcher offer?",
+      "status": "decided",
+      "decision": "Keep Claude Code and Codex CLI-only. Omit the interface selector.",
+      "rationale": "The developer chose to keep to CLI during T-16.",
+      "created_at": "2026-12-21T11:25:21.4491355Z",
+      "decided_at": "2026-12-21T11:25:21.4491355Z",
+      "source_session": "20261221T111954Z-67823a",
+      "recorded_by": "codex"
+    },
+    {
+      "id": "D-14",
+      "title": "How do task preferences inherit project defaults?",
+      "status": "decided",
+      "decision": "Override harness, model and effort independently. Unchanged fields follow project defaults as they change. An effort-only override keeps inheriting harness and model.",
+      "rationale": "The developer chose A for T-16.",
+      "created_at": "2026-12-21T11:26:12.2127665Z",
+      "decided_at": "2026-12-21T11:26:12.2127665Z",
+      "source_session": "20261221T111954Z-67823a",
+      "recorded_by": "codex"
+    },
+    {
+      "id": "D-15",
+      "title": "What happens when a task selects a specific model?",
+      "status": "decided",
+      "decision": "Selecting a model explicitly also pins the task to the compatible harness it was selected under. Later project harness changes leave that pair intact. Effort remains independent.",
+      "rationale": "The developer chose C to resolve model compatibility under D-14.",
+      "created_at": "2026-12-21T11:26:58.6354748Z",
+      "decided_at": "2026-12-21T11:26:58.6354748Z",
+      "source_session": "20261221T111954Z-67823a",
+      "recorded_by": "codex"
+    },
+    {
+      "id": "D-16",
+      "title": "How should Hopback populate model choices?",
+      "status": "decided",
+      "decision": "Use automatic model discovery from each CLI where supported. Do not require a manually maintained list or custom model entry.",
+      "rationale": "The developer selected A for model discovery in T-16.",
+      "created_at": "2026-12-21T11:27:57.1532708Z",
+      "decided_at": "2026-12-21T11:27:57.1532708Z",
+      "source_session": "20261221T111954Z-67823a",
+      "recorded_by": "codex"
+    },
+    {
+      "id": "D-17",
+      "title": "What happens when model discovery fails?",
+      "status": "decided",
+      "decision": "Use CLI defaults and disable model and effort selection until discovery succeeds. Do not offer cached choices.",
+      "rationale": "The developer chose A for discovery failure in T-16.",
+      "created_at": "2026-12-21T11:29:04.0985535Z",
+      "decided_at": "2026-12-21T11:29:04.0985535Z",
+      "source_session": "20261221T111954Z-67823a",
+      "recorded_by": "codex"
+    },
+    {
+      "id": "D-18",
+      "title": "Where should Hopback remember model and effort preferences?",
+      "status": "decided",
+      "decision": "Remember model and effort separately for each harness in each project on this machine. Switching back restores that project's choices for the harness. No shared machine-wide preference layer.",
+      "rationale": "The developer chose A for T-16, consistent with D-11.",
+      "created_at": "2026-12-21T11:30:03.514974Z",
+      "decided_at": "2026-12-21T11:30:03.514974Z",
+      "source_session": "20261221T111954Z-67823a",
+      "recorded_by": "codex"
+    },
+    {
+      "id": "D-19",
+      "title": "What execution preferences should each backlog row show?",
+      "status": "decided",
+      "decision": "Show the effective harness, model and effort on every task row, including inherited values.",
+      "rationale": "The developer chose A for backlog presentation in T-16.",
+      "created_at": "2026-12-21T11:30:50.5749076Z",
+      "decided_at": "2026-12-21T11:30:50.5749076Z",
+      "source_session": "20261221T111954Z-67823a",
+      "recorded_by": "codex"
+    },
+    {
+      "id": "D-20",
+      "title": "How should the footer switcher edit and clear task overrides?",
+      "status": "decided",
+      "decision": "Press h to expand the footer in place. Use up/down to select a field, left/right to change it, Enter to save and Esc to cancel. Show inherited versus overridden values. Each task selector offers Inherit to clear its override. Omit reset shortcuts.",
+      "rationale": "The developer chose B for T-16 switcher interaction.",
+      "created_at": "2026-12-21T11:32:55.5083701Z",
+      "decided_at": "2026-12-21T11:32:55.5083701Z",
+      "source_session": "20261221T111954Z-67823a",
+      "recorded_by": "codex"
+    },
+    {
+      "id": "D-21",
+      "title": "What ships in the first switcher feature?",
+      "status": "decided",
+      "decision": "Combine the footer switcher and task preferences into one feature. Brainstorm bulk dispatch architecture as a separate research task. Exclude bulk execution from this feature.",
+      "rationale": "The developer selected A and explicitly requested a separate brainstorm for C.",
+      "created_at": "2026-12-21T11:34:08.4969824Z",
+      "decided_at": "2026-12-21T11:34:08.4969824Z",
+      "source_session": "20261221T111954Z-67823a",
+      "recorded_by": "codex"
+    },
+    {
+      "id": "D-22",
+      "title": "What happens when a task model returns to Inherit?",
+      "status": "decided",
+      "decision": "Keep the harness pinned until the developer explicitly sets the harness to Inherit.",
+      "rationale": "Developer response during T-17.",
+      "created_at": "2026-12-21T11:41:17.5890974Z",
+      "decided_at": "2026-12-21T11:41:17.5890974Z",
+      "source_session": "20261221T113803Z-403070",
+      "recorded_by": "codex"
+    },
+    {
+      "id": "D-23",
+      "title": "How should incompatible effort be handled?",
+      "status": "decided",
+      "decision": "Clear incompatible effort on save.",
+      "rationale": "Developer choice during T-17.",
+      "created_at": "2026-12-21T11:41:55.293001Z",
+      "decided_at": "2026-12-21T11:41:55.293001Z",
+      "source_session": "20261221T113803Z-403070",
+      "recorded_by": "codex"
+    },
+    {
+      "id": "D-24",
+      "title": "What happens when changing a task harness with a pinned model?",
+      "status": "decided",
+      "decision": "Return the model to Inherit and show the change before saving.",
+      "rationale": "Developer choice during T-17.",
+      "created_at": "2026-12-21T11:41:55.3816728Z",
+      "decided_at": "2026-12-21T11:41:55.3816728Z",
+      "source_session": "20261221T113803Z-403070",
+      "recorded_by": "codex"
     }
   ]
 }

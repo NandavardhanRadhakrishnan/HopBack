@@ -7,10 +7,11 @@
       "description": "Planning session with the developer before implementation. Explore one shortcut (h for harness) for a compact footer switcher that expands with arrow keys, aligned with Hopback. Discuss model discovery vs manual selection, effort, machine and project defaults, per-agent memory, and explicit vs contextual task overrides. Consider how backlog items show inherited choices and how future bulk dispatch could respect dependencies, sequential sessions or parallel worktrees, handoffs and failure handling. Keep bulk execution out of this session. Capture decisions and agree on the first implementation scope. See F-6 and F-7.",
       "type": "research",
       "priority": "medium",
-      "status": "planned",
+      "status": "completed",
       "rank": 1,
       "created_at": "2026-12-21T11:16:15.0129891Z",
-      "updated_at": "2026-12-21T11:17:19.6184326Z",
+      "updated_at": "2026-12-21T11:34:16.1222189Z",
+      "completed_at": "2026-12-21T11:34:16.1222189Z",
       "source_session": "20261221T110304Z-8cab2d",
       "recorded_by": "codex",
       "origin": "user_requested"
@@ -36,10 +37,11 @@
       "description": "PRD Phase 4 / acceptance criterion #14. Implement agent.Adapter for Codex: launch, native session id, resume flags, park skill wiring. Validates the agent-agnostic core; core packages must not change. Also a fallback when Claude usage runs out.",
       "type": "feature",
       "priority": "medium",
-      "status": "in_progress",
+      "status": "completed",
       "rank": 3,
       "created_at": "2026-11-06T18:43:49.06982Z",
-      "updated_at": "2026-12-21T10:58:42.2148386Z",
+      "updated_at": "2026-12-21T11:19:16.7304992Z",
+      "completed_at": "2026-12-21T11:19:16.7304992Z",
       "source_session": "20261106T184149Z-7c41d6",
       "recorded_by": "claude-code",
       "origin": "agent_suggested"
@@ -234,6 +236,35 @@
       "completed_at": "2026-11-28T11:25:27.6099611Z",
       "source_session": "20261128T091624Z-743e26",
       "recorded_by": "claude-code",
+      "origin": "user_requested"
+    },
+    {
+      "id": "T-17",
+      "title": "Implement the expandable harness switcher and per-task launch preferences",
+      "description": "Ship phases 1 and 2 together per T-16 and D-11 through D-21. Contextual h expands the footer with arrow navigation, Enter/Esc and per-field Inherit. Discover models and supported effort automatically for both CLIs, disable both selectors and use CLI defaults on discovery failure. Remember project preferences per harness on this machine. Show effective harness, model and effort on every backlog row. Support independent task overrides, pin the harness for explicit models, validate compatibility and apply choices to fresh CLI launches. Preserve original-agent reopen. Resolve pin clearing and incompatible effort behavior with the developer. No desktop or bulk execution.",
+      "type": "feature",
+      "priority": "medium",
+      "status": "completed",
+      "rank": 17,
+      "created_at": "2026-12-21T11:34:08.5574065Z",
+      "updated_at": "2026-12-21T11:50:10.6620153Z",
+      "completed_at": "2026-12-21T11:50:10.6620153Z",
+      "source_session": "20261221T111954Z-67823a",
+      "recorded_by": "codex",
+      "origin": "agent_suggested"
+    },
+    {
+      "id": "T-18",
+      "title": "Brainstorm bulk dispatch architecture",
+      "description": "Discuss how Hopback could dispatch multiple tasks using their effective harness, model and effort. Explore dependency ordering, sequential sessions versus parallel worktrees (see T-5), handoffs between tasks, failure handling and recovery. Identify implications for the switcher and task preferences. Brainstorm only, no bulk execution.",
+      "type": "research",
+      "priority": "medium",
+      "status": "planned",
+      "rank": 18,
+      "created_at": "2026-12-21T11:34:08.6232066Z",
+      "updated_at": "2026-12-21T11:34:08.6232066Z",
+      "source_session": "20261221T111954Z-67823a",
+      "recorded_by": "codex",
       "origin": "user_requested"
     }
   ]
