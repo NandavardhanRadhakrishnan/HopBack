@@ -1,22 +1,22 @@
 {
   "schema_version": 1,
-  "revision": 27,
-  "updated_at": "2026-12-21T11:17:49.8630154Z",
+  "revision": 42,
+  "updated_at": "2026-12-21T11:50:11.061354Z",
   "updated_by": {
-    "session": "20261221T110304Z-8cab2d",
+    "session": "20261221T113803Z-403070",
     "agent": "codex"
   },
   "project_status": "active",
-  "mode": "mid_feature",
-  "bottom_line": "T-3 adds Codex and per-project agent selection. Press h for harness. T-16 is the next planning discussion.",
-  "current_feature": {
-    "task_id": "T-3",
-    "why": "Allow Codex builds and planning alongside Claude Code.",
-    "stopped_at": "Changed the switcher shortcut and preserved a for show all.",
-    "next_step": "Merge and rebuild from main."
-  },
+  "mode": "between_features",
+  "bottom_line": "T-17 is complete. The rebuilt CLI supports project and task launch preferences. Tests, vet, build and live discovery passed for both harnesses. A live Codex reopen remains unverified.",
   "recommended_next": {
-    "task_id": "T-16",
-    "reason": "Discuss the switcher and task-specific agent, model and effort choices before further implementation."
-  }
+    "task_id": "T-18",
+    "reason": "Discuss bulk dispatch using the new effective task preferences, without implementing execution."
+  },
+  "alternatives": [
+    {
+      "task_id": "T-2",
+      "reason": "Continue session recovery work."
+    }
+  ]
 }

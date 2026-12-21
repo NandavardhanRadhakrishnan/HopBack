@@ -8,6 +8,7 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
+	"github.com/NandavardhanRadhakrishnan/HopBack/internal/agent"
 	"github.com/NandavardhanRadhakrishnan/HopBack/internal/model"
 	"github.com/NandavardhanRadhakrishnan/HopBack/internal/store"
 )
@@ -53,19 +54,21 @@ type Model struct {
 	filtering bool
 
 	// project
-	key       string
-	view      ProjectView
-	tab       tab
-	briefOff  int
-	actCur    int
-	showAll   [numTabs]bool
-	cur, off  [numTabs]int
-	detail    bool
-	detailOff int
-	grab      []string // task IDs in their new order while a task is grabbed
-	grabID    string
-	choice    *choice
-	switcher  *agentSwitcher
+	key        string
+	view       ProjectView
+	tab        tab
+	briefOff   int
+	actCur     int
+	showAll    [numTabs]bool
+	cur, off   [numTabs]int
+	detail     bool
+	detailOff  int
+	grab       []string // task IDs in their new order while a task is grabbed
+	grabID     string
+	choice     *choice
+	switcher   *agentSwitcher
+	catalogs   map[string]agent.Catalog
+	generation int
 
 	status    string
 	statusErr bool
@@ -153,6 +156,14 @@ func (m *Model) reload() {
 
 func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
+	case catalogMsg:
+		if msg.generation == m.generation {
+			m.catalogs[msg.harness] = msg.models
+			if sw := m.switcher; sw != nil && sw.id == msg.id && sw.pending && sw.draft.Resolve(sw.task).Harness == msg.harness {
+				m.switchAgent("enter")
+			}
+		}
+		return m, nil
 	case tea.WindowSizeMsg:
 		m.width, m.height = msg.Width, msg.Height
 		return m, nil
@@ -165,13 +176,17 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m, nil
 		}
 		if (msg.String() == "h" || msg.String() == "H") && !(m.screen == scrPicker && m.filtering) {
-			m.openAgents()
-			return m, nil
+			return m, m.openAgents()
 		}
 		if m.screen == scrPicker {
 			return m.updatePicker(msg)
 		}
-		return m.updateProject(msg)
+		before := m.tab
+		result, cmd := m.updateProject(msg)
+		if m.screen == scrProject && m.tab == tabBacklog && (before != m.tab || msg.String() == "ctrl+r") {
+			return result, m.discoverBacklog()
+		}
+		return result, cmd
 	}
 	return m, nil
 }

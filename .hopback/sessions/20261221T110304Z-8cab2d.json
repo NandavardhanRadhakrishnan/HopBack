@@ -5,13 +5,19 @@
   "role": "build",
   "agent": "codex",
   "native_session_id": "01a2983e-b0b8-7d72-b73d-3f1fdf78597a",
-  "status": "active",
+  "status": "parked",
   "launched": false,
   "started_at": "2026-12-21T11:03:04.131343Z",
+  "parked_at": "2026-12-21T11:19:16.892001Z",
+  "handoff": "sessions/20261221T110304Z-8cab2d.md",
   "checkpoints": [
     {
       "at": "2026-12-21T11:05:03.3120812Z",
       "file": "sessions/20261221T110304Z-8cab2d.checkpoint-1.md"
+    },
+    {
+      "at": "2026-12-21T11:19:16.8248428Z",
+      "file": "sessions/20261221T110304Z-8cab2d.checkpoint-2.md"
     }
   ]
 }

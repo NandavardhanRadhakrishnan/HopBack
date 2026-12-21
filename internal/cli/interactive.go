@@ -114,20 +114,27 @@ type menu struct {
 	def   int // index of the default item
 }
 
+func (a *App) buildHarness(pc *projectCtx, t *model.Task) string {
+	id := ""
+	if t != nil {
+		id = t.ID
+	}
+	return a.adapter(pc.Prefs.Resolve(id).Harness).DisplayName()
+}
+
 func (a *App) menuFor(pc *projectCtx) (menu, error) {
 	in, err := a.briefInput(pc)
 	if err != nil {
 		return menu{}, err
 	}
 	b := brief.Build(in)
-	l := a.launcherFor(pc)
 	obj := objective(in.Snapshot)
-	build := menuItem{label: "Start building", kind: "build", run: func() (launcher.Outcome, error) { return l.Build(obj) }}
+	build := menuItem{label: "Start building", kind: "build", run: func() (launcher.Outcome, error) { return a.fresh(pc, obj, false) }}
 	if obj != nil {
 		build.label = "Continue building: " + obj.ID + " " + obj.Title
 	}
 	if len(a.Others) > 0 {
-		build.label += " (" + pc.Selected.DisplayName() + ")"
+		build.label += " (" + a.buildHarness(pc, obj) + ")"
 	}
 	items := []menuItem{build}
 	if last, err := pc.Sessions.LatestBuild(); err != nil {
@@ -144,9 +151,9 @@ func (a *App) menuFor(pc *projectCtx) (menu, error) {
 	}
 	label := "Talk to the concierge"
 	if len(a.Others) > 0 {
-		label += " (" + pc.Selected.DisplayName() + ")"
+		label += " (" + a.adapter(pc.Prefs.Harness).DisplayName() + ")"
 	}
-	items = append(items, menuItem{label: label, kind: "concierge", run: l.Concierge})
+	items = append(items, menuItem{label: label, kind: "concierge", run: func() (launcher.Outcome, error) { return a.fresh(pc, nil, true) }})
 	def := len(items) - 1 // the concierge
 	if b.Mode == "mid_feature" && !b.Empty {
 		def = 0
@@ -219,7 +226,6 @@ func (a *App) followUp(pc *projectCtx, out launcher.Outcome) (followUp, error) {
 // afterSession is the plain post-session loop: a parked build offers the
 // concierge; a concierge that set a next task offers to build it.
 func (a *App) afterSession(pc *projectCtx, out launcher.Outcome, err error) error {
-	l := a.launcherFor(pc)
 	for {
 		if err != nil {
 			return err
@@ -233,12 +239,12 @@ func (a *App) afterSession(pc *projectCtx, out launcher.Outcome, err error) erro
 			if !a.confirm("Parked. Talk to the concierge about what's next? [Y/n] ") {
 				return nil
 			}
-			out, err = l.Concierge()
+			out, err = a.fresh(pc, nil, true)
 		case "build":
 			if !a.confirm(fmt.Sprintf("Start building %s %s? [Y/n] ", f.task.ID, f.task.Title)) {
 				return nil
 			}
-			out, err = l.Build(f.task)
+			out, err = a.fresh(pc, f.task, false)
 		default:
 			if f.notice != "" {
 				fmt.Fprintln(a.Out, f.notice)

@@ -123,6 +123,10 @@ func (s *tuiSource) Load(key string) (tui.ProjectView, error) {
 	if err != nil {
 		return tui.ProjectView{}, err
 	}
+	pc.Prefs, err = s.a.preferences(pc.Store.Project.ID)
+	if err != nil {
+		return tui.ProjectView{}, err
+	}
 	mn, err := s.a.menuFor(pc)
 	if err != nil {
 		return tui.ProjectView{}, err
@@ -134,7 +138,7 @@ func (s *tuiSource) Load(key string) (tui.ProjectView, error) {
 	var buf bytes.Buffer
 	brief.Render(&buf, mn.brief)
 	v := tui.ProjectView{ID: pc.Store.Project.ID, Name: pc.Store.Project.Name, Brief: buf.String(),
-		Agent: pc.Selected.DisplayName(), Snapshot: mn.in.Snapshot, Default: mn.def}
+		Prefs: pc.Prefs, Agent: s.a.adapter(pc.Prefs.Harness).DisplayName(), Snapshot: mn.in.Snapshot, Default: mn.def}
 	for _, it := range mn.items {
 		v.Actions = append(v.Actions, tui.Action{Label: it.label, Kind: it.kind})
 	}
@@ -164,9 +168,13 @@ func (a *App) preselect(pc *projectCtx, mn menu, f followUp) menu {
 		}
 	case "build":
 		if obj := objective(mn.in.Snapshot); obj == nil || obj.ID != f.task.ID {
-			l, t := a.launcherFor(pc), f.task
-			item := menuItem{label: "Start building: " + t.ID + " " + t.Title, kind: "build",
-				run: func() (launcher.Outcome, error) { return l.Build(t) }}
+			t := f.task
+			label := "Start building: " + t.ID + " " + t.Title
+			if len(a.Others) > 0 {
+				label += " (" + a.buildHarness(pc, t) + ")"
+			}
+			item := menuItem{label: label, kind: "build",
+				run: func() (launcher.Outcome, error) { return a.fresh(pc, t, false) }}
 			mn.items = append([]menuItem{item}, mn.items...)
 		}
 		mn.def = 0

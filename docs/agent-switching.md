@@ -1,10 +1,22 @@
 # Switching agents
 
-Run `hopback` and press **h** for harness on any screen. While typing a project filter, press **Enter** to finish filtering first. Use **a** to toggle closed items in the backlog, decisions and feedback tabs. On the project list, highlight the project first. Choose an installed agent with the arrow keys and press **Enter** to save or **Esc** to cancel. Switching keeps the current view and does not start a session.
+Run `hopback` and press **h** to expand the footer. On a highlighted backlog task, this edits that task. Everywhere else it edits the project. In the project picker, highlight a project first and finish any filter with **Enter**.
 
-Hopback remembers the choice on this machine in `$HOPBACK_HOME/agents/<project-id>.txt`. The default home is `~/.hopback`. Projects without a saved choice use Claude Code.
+Use **↑/↓** to choose Harness, Model or Effort and **←/→** to change the value. **Enter** saves without launching anything. **Esc** discards the draft. Each project's harnesses remember their own model and effort. Projects without a saved choice use Claude Code with CLI defaults.
 
-- **Build**, **Concierge** and `hopback resume --fresh` start with the selected agent. The plain prompts also use the saved choice.
+## Task overrides
+
+The backlog shows each task's effective harness, model and effort. Use **a** to include closed tasks. Choose **Inherit** on any task field to follow the project setting. An effort-only override follows the project's harness and model.
+
+Choosing a model pins its harness. Setting the model back to **Inherit** keeps that pin. Change the harness to **Inherit** to release it. Changing a pinned harness resets the model to **Inherit** in the draft. Saving clears incompatible effort overrides, including affected task overrides when you change project settings. If a task model cannot use the inherited effort, that task uses CLI default effort.
+
+Hopback asks the installed CLI for models and supported effort levels. If discovery fails, both selectors are disabled and fresh launches use CLI defaults. Open the footer again to retry. Saved choices survive a discovery failure.
+
+Settings live on this machine in `$HOPBACK_HOME/agents/<project-id>.json` (default home `~/.hopback`). The versioned file holds the selected harness, defaults by harness and overrides by task ID. Hopback reads older `.txt` selections until you save. If another window saves first, reopen the footer to review its changes.
+
+## Launch behavior
+
+- **Build** and `hopback resume --fresh` apply the objective task's preferences. **Concierge** and builds without a task use project settings. The plain prompts use the same rules.
 - **Reopen** and `hopback resume` use the agent that owns the last build conversation when it can be reopened. To change agents, start a fresh build from project context. If you can, park first to save a handoff.
 
 ## Codex

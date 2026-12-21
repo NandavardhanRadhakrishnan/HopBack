@@ -100,6 +100,20 @@
       "updated_at": "2026-12-21T11:16:15.0129891Z",
       "source_session": "20261221T110304Z-8cab2d",
       "recorded_by": "codex"
+    },
+    {
+      "id": "F-8",
+      "type": "request",
+      "text": "A but lets also add support to select if it is cli or ui, for both cc and codex",
+      "about": [
+        "T-16"
+      ],
+      "status": "dismissed",
+      "note": "Developer withdrew desktop UI selection and chose CLI only for both harnesses.",
+      "created_at": "2026-12-21T11:23:32.1453907Z",
+      "updated_at": "2026-12-21T11:25:21.3533596Z",
+      "source_session": "20261221T111954Z-67823a",
+      "recorded_by": "codex"
     }
   ]
 }

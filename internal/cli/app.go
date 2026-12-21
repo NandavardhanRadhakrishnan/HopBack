@@ -88,7 +88,7 @@ type projectCtx struct {
 	Root     string
 	Store    *store.Store
 	Sessions *session.Manager
-	Selected agent.Adapter
+	Prefs    agent.Preferences
 }
 
 // open resolves a project (the current one, or a registered one by name or
@@ -128,7 +128,7 @@ func (a *App) open(projectArg string) (*projectCtx, error) {
 	if err := a.bindNativeID(m); err != nil {
 		return nil, err
 	}
-	return &projectCtx{Root: root, Store: st, Sessions: m, Selected: a.Adapter}, nil
+	return &projectCtx{Root: root, Store: st, Sessions: m}, nil
 }
 
 func (a *App) printJSON(v any) error {
