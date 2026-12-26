@@ -4,9 +4,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/NandavardhanRadhakrishnan/HopBack/internal/model"
-	"github.com/NandavardhanRadhakrishnan/HopBack/internal/store"
-	"github.com/NandavardhanRadhakrishnan/HopBack/internal/tui"
+	"github.com/ndavrs/HopBack/internal/model"
+	"github.com/ndavrs/HopBack/internal/store"
+	"github.com/ndavrs/HopBack/internal/tui"
 )
 
 func TestTUISource_LoadMatchesPlainMenu(t *testing.T) {

@@ -7,11 +7,11 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/NandavardhanRadhakrishnan/HopBack/internal/brief"
-	"github.com/NandavardhanRadhakrishnan/HopBack/internal/launcher"
-	"github.com/NandavardhanRadhakrishnan/HopBack/internal/model"
-	"github.com/NandavardhanRadhakrishnan/HopBack/internal/project"
-	"github.com/NandavardhanRadhakrishnan/HopBack/internal/registry"
+	"github.com/ndavrs/HopBack/internal/brief"
+	"github.com/ndavrs/HopBack/internal/launcher"
+	"github.com/ndavrs/HopBack/internal/model"
+	"github.com/ndavrs/HopBack/internal/project"
+	"github.com/ndavrs/HopBack/internal/registry"
 )
 
 // prompt prints question and reads one line. ok is false at end of input.

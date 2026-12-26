@@ -14,9 +14,9 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/NandavardhanRadhakrishnan/HopBack/internal/fsutil"
-	"github.com/NandavardhanRadhakrishnan/HopBack/internal/model"
-	"github.com/NandavardhanRadhakrishnan/HopBack/internal/project"
+	"github.com/ndavrs/HopBack/internal/fsutil"
+	"github.com/ndavrs/HopBack/internal/model"
+	"github.com/ndavrs/HopBack/internal/project"
 )
 
 // ValidationError is a rejected agent-supplied update.

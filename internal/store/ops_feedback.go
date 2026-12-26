@@ -4,7 +4,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/NandavardhanRadhakrishnan/HopBack/internal/model"
+	"github.com/ndavrs/HopBack/internal/model"
 )
 
 func (tx *Tx) feedback(id string) (*model.Feedback, error) {

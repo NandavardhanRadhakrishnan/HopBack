@@ -12,9 +12,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/NandavardhanRadhakrishnan/HopBack/internal/fsutil"
-	"github.com/NandavardhanRadhakrishnan/HopBack/internal/model"
-	"github.com/NandavardhanRadhakrishnan/HopBack/internal/protocol"
+	"github.com/ndavrs/HopBack/internal/fsutil"
+	"github.com/ndavrs/HopBack/internal/model"
+	"github.com/ndavrs/HopBack/internal/protocol"
 )
 
 const (

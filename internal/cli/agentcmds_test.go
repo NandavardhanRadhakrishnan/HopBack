@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/NandavardhanRadhakrishnan/HopBack/internal/model"
+	"github.com/ndavrs/HopBack/internal/model"
 )
 
 func TestTaskAddAndList(t *testing.T) {

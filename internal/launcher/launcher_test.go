@@ -11,12 +11,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/NandavardhanRadhakrishnan/HopBack/internal/agent"
-	"github.com/NandavardhanRadhakrishnan/HopBack/internal/agent/agenttest"
-	"github.com/NandavardhanRadhakrishnan/HopBack/internal/model"
-	"github.com/NandavardhanRadhakrishnan/HopBack/internal/project"
-	"github.com/NandavardhanRadhakrishnan/HopBack/internal/session"
-	"github.com/NandavardhanRadhakrishnan/HopBack/internal/store"
+	"github.com/ndavrs/HopBack/internal/agent"
+	"github.com/ndavrs/HopBack/internal/agent/agenttest"
+	"github.com/ndavrs/HopBack/internal/model"
+	"github.com/ndavrs/HopBack/internal/project"
+	"github.com/ndavrs/HopBack/internal/session"
+	"github.com/ndavrs/HopBack/internal/store"
 )
 
 func TestMain(m *testing.M) {

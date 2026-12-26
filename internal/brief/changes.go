@@ -5,7 +5,7 @@ import (
 	"sort"
 	"time"
 
-	"github.com/NandavardhanRadhakrishnan/HopBack/internal/model"
+	"github.com/ndavrs/HopBack/internal/model"
 )
 
 // ChangesSince lists events after since, oldest first, one line each, capped

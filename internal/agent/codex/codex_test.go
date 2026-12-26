@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/NandavardhanRadhakrishnan/HopBack/internal/agent"
+	"github.com/ndavrs/HopBack/internal/agent"
 )
 
 func TestInteractiveCommands(t *testing.T) {

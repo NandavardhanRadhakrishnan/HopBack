@@ -11,8 +11,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/NandavardhanRadhakrishnan/HopBack/internal/agent"
-	"github.com/NandavardhanRadhakrishnan/HopBack/internal/protocol"
+	"github.com/ndavrs/HopBack/internal/agent"
+	"github.com/ndavrs/HopBack/internal/protocol"
 )
 
 func must(t *testing.T, err error) {

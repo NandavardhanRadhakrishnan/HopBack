@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/NandavardhanRadhakrishnan/HopBack/internal/model"
+	"github.com/ndavrs/HopBack/internal/model"
 )
 
 func TestCheckpoint_SavesAndKeepsSessionActive(t *testing.T) {

@@ -9,8 +9,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/NandavardhanRadhakrishnan/HopBack/internal/model"
-	"github.com/NandavardhanRadhakrishnan/HopBack/internal/store"
+	"github.com/ndavrs/HopBack/internal/model"
+	"github.com/ndavrs/HopBack/internal/store"
 )
 
 type Input struct {

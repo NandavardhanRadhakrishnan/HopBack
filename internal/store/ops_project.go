@@ -5,7 +5,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/NandavardhanRadhakrishnan/HopBack/internal/model"
+	"github.com/ndavrs/HopBack/internal/model"
 )
 
 func (tx *Tx) decision(id string) (*model.Decision, error) {

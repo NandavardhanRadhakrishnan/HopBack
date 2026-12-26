@@ -9,12 +9,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/NandavardhanRadhakrishnan/HopBack/internal/agent"
-	"github.com/NandavardhanRadhakrishnan/HopBack/internal/fsutil"
-	"github.com/NandavardhanRadhakrishnan/HopBack/internal/model"
-	"github.com/NandavardhanRadhakrishnan/HopBack/internal/registry"
-	"github.com/NandavardhanRadhakrishnan/HopBack/internal/session"
-	"github.com/NandavardhanRadhakrishnan/HopBack/internal/tui"
+	"github.com/ndavrs/HopBack/internal/agent"
+	"github.com/ndavrs/HopBack/internal/fsutil"
+	"github.com/ndavrs/HopBack/internal/model"
+	"github.com/ndavrs/HopBack/internal/registry"
+	"github.com/ndavrs/HopBack/internal/session"
+	"github.com/ndavrs/HopBack/internal/tui"
 )
 
 func (a *App) adapters() []agent.Adapter { return append([]agent.Adapter{a.Adapter}, a.Others...) }

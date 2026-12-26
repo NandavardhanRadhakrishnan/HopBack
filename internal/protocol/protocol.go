@@ -10,7 +10,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/NandavardhanRadhakrishnan/HopBack/internal/model"
+	"github.com/ndavrs/HopBack/internal/model"
 )
 
 // TemplateVersion is bumped whenever HOPBACK.md or the park skill changes, so

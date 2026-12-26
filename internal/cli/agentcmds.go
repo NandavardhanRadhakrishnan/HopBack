@@ -12,9 +12,9 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/NandavardhanRadhakrishnan/HopBack/internal/model"
-	"github.com/NandavardhanRadhakrishnan/HopBack/internal/session"
-	"github.com/NandavardhanRadhakrishnan/HopBack/internal/store"
+	"github.com/ndavrs/HopBack/internal/model"
+	"github.com/ndavrs/HopBack/internal/session"
+	"github.com/ndavrs/HopBack/internal/store"
 )
 
 // addAgentCommands registers the commands agents call during a session.

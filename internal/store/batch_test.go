@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/NandavardhanRadhakrishnan/HopBack/internal/protocol"
+	"github.com/ndavrs/HopBack/internal/protocol"
 )
 
 // TestBatch_HopbackMDExampleApplies keeps the batch example in HOPBACK.md

@@ -11,8 +11,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/NandavardhanRadhakrishnan/HopBack/internal/fsutil"
-	"github.com/NandavardhanRadhakrishnan/HopBack/internal/model"
+	"github.com/ndavrs/HopBack/internal/fsutil"
+	"github.com/ndavrs/HopBack/internal/model"
 )
 
 var ErrUnknownProject = errors.New("unknown project")

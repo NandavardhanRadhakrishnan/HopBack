@@ -8,8 +8,8 @@ import (
 	"github.com/charmbracelet/lipgloss"
 	"github.com/charmbracelet/x/ansi"
 
-	"github.com/NandavardhanRadhakrishnan/HopBack/internal/brief"
-	"github.com/NandavardhanRadhakrishnan/HopBack/internal/model"
+	"github.com/ndavrs/HopBack/internal/brief"
+	"github.com/ndavrs/HopBack/internal/model"
 )
 
 // bodyHeight is the number of lines between the header and the status line.

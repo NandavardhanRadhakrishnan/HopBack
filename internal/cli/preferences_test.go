@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/NandavardhanRadhakrishnan/HopBack/internal/agent"
-	"github.com/NandavardhanRadhakrishnan/HopBack/internal/model"
+	"github.com/ndavrs/HopBack/internal/agent"
+	"github.com/ndavrs/HopBack/internal/model"
 )
 
 type catalogAgent struct {

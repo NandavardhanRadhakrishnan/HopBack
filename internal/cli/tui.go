@@ -6,12 +6,12 @@ import (
 
 	"golang.org/x/term"
 
-	"github.com/NandavardhanRadhakrishnan/HopBack/internal/brief"
-	"github.com/NandavardhanRadhakrishnan/HopBack/internal/launcher"
-	"github.com/NandavardhanRadhakrishnan/HopBack/internal/model"
-	"github.com/NandavardhanRadhakrishnan/HopBack/internal/registry"
-	"github.com/NandavardhanRadhakrishnan/HopBack/internal/store"
-	"github.com/NandavardhanRadhakrishnan/HopBack/internal/tui"
+	"github.com/ndavrs/HopBack/internal/brief"
+	"github.com/ndavrs/HopBack/internal/launcher"
+	"github.com/ndavrs/HopBack/internal/model"
+	"github.com/ndavrs/HopBack/internal/registry"
+	"github.com/ndavrs/HopBack/internal/store"
+	"github.com/ndavrs/HopBack/internal/tui"
 )
 
 // useTUI reports whether `hopback` should run the full-screen interface:

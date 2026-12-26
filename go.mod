@@ -1,4 +1,4 @@
-module github.com/NandavardhanRadhakrishnan/HopBack
+module github.com/ndavrs/HopBack
 
 go 1.27.3
 

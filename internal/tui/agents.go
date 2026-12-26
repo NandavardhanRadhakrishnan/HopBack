@@ -6,8 +6,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/NandavardhanRadhakrishnan/HopBack/internal/agent"
 	tea "github.com/charmbracelet/bubbletea"
+	"github.com/ndavrs/HopBack/internal/agent"
 )
 
 type AgentSource interface {

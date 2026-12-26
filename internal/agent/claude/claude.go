@@ -7,9 +7,9 @@ import (
 	"os/exec"
 	"path/filepath"
 
-	"github.com/NandavardhanRadhakrishnan/HopBack/internal/agent"
-	"github.com/NandavardhanRadhakrishnan/HopBack/internal/model"
-	"github.com/NandavardhanRadhakrishnan/HopBack/internal/protocol"
+	"github.com/ndavrs/HopBack/internal/agent"
+	"github.com/ndavrs/HopBack/internal/model"
+	"github.com/ndavrs/HopBack/internal/protocol"
 )
 
 type Claude struct {

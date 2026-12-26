@@ -13,11 +13,11 @@ import (
 	"os/exec"
 	"path/filepath"
 
-	"github.com/NandavardhanRadhakrishnan/HopBack/internal/agent"
-	"github.com/NandavardhanRadhakrishnan/HopBack/internal/fsutil"
-	"github.com/NandavardhanRadhakrishnan/HopBack/internal/model"
-	"github.com/NandavardhanRadhakrishnan/HopBack/internal/session"
-	"github.com/NandavardhanRadhakrishnan/HopBack/internal/store"
+	"github.com/ndavrs/HopBack/internal/agent"
+	"github.com/ndavrs/HopBack/internal/fsutil"
+	"github.com/ndavrs/HopBack/internal/model"
+	"github.com/ndavrs/HopBack/internal/session"
+	"github.com/ndavrs/HopBack/internal/store"
 )
 
 const Handoff = "## Objective\nx\n## Done\nx\n## Stopped at\nx\n## Unfinished\nnone\n## Gotchas\nnone\n## Next step\nx\n"

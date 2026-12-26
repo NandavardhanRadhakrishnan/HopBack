@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/NandavardhanRadhakrishnan/HopBack/internal/model"
-	"github.com/NandavardhanRadhakrishnan/HopBack/internal/registry"
+	"github.com/ndavrs/HopBack/internal/model"
+	"github.com/ndavrs/HopBack/internal/registry"
 )
 
 // seedMidFeature adds task T-1 "Auth" and a mid-feature state on it.

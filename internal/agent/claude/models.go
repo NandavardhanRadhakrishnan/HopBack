@@ -4,7 +4,7 @@ import (
 	"context"
 	"encoding/json"
 
-	"github.com/NandavardhanRadhakrishnan/HopBack/internal/agent"
+	"github.com/ndavrs/HopBack/internal/agent"
 )
 
 // Use the same initialize control response as the SDK's supportedModels.

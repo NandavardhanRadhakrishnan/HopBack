@@ -5,10 +5,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/NandavardhanRadhakrishnan/HopBack/internal/agent"
-	"github.com/NandavardhanRadhakrishnan/HopBack/internal/agent/agenttest"
-	"github.com/NandavardhanRadhakrishnan/HopBack/internal/agent/codex"
-	"github.com/NandavardhanRadhakrishnan/HopBack/internal/model"
+	"github.com/ndavrs/HopBack/internal/agent"
+	"github.com/ndavrs/HopBack/internal/agent/agenttest"
+	"github.com/ndavrs/HopBack/internal/agent/codex"
+	"github.com/ndavrs/HopBack/internal/model"
 )
 
 type secondAgent struct{ agenttest.Fake }

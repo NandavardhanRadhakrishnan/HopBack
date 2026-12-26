@@ -21,7 +21,7 @@
 
 ## Global Constraints
 
-- **Module and binary:** module path `github.com/NandavardhanRadhakrishnan/HopBack`; the binary is `hopback`, built from `./cmd/hopback`.
+- **Module and binary:** module path `github.com/ndavrs/HopBack`; the binary is `hopback`, built from `./cmd/hopback`.
 - **Dependencies:** only cobra and gofrs/flock. No UUID library, no TUI library, no SQLite.
 - **No AI:** no LLM or AI call anywhere in Hopback. Every brief, handoff and recommendation is agent-written; Hopback stores and displays them.
 - **Agent isolation:** packages `model`, `store`, `session`, `brief`, `project`, `registry` and `protocol` must not import `internal/agent/claude` and must not mention Claude Code. Agent specifics live only in `internal/agent/claude`.
@@ -100,7 +100,7 @@ Shared test clock used throughout: `fixed := time.Date(2026, 11, 5, 12, 0, 0, 0,
 
 - [ ] **Step 1: Initialise the module and repo ignores**
 
-Run: `go mod init github.com/NandavardhanRadhakrishnan/HopBack && go get github.com/gofrs/flock@latest github.com/spf13/cobra@latest`
+Run: `go mod init github.com/ndavrs/HopBack && go get github.com/gofrs/flock@latest github.com/spf13/cobra@latest`
 
 Create `.gitignore` with these lines: `/hopback`, `/hopback.exe`, `/dist/`.
 

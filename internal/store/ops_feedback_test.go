@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/NandavardhanRadhakrishnan/HopBack/internal/model"
+	"github.com/ndavrs/HopBack/internal/model"
 )
 
 func loadFeedback(t *testing.T, st *Store, id string) model.Feedback {

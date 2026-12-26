@@ -9,14 +9,14 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/NandavardhanRadhakrishnan/HopBack/internal/agent"
-	"github.com/NandavardhanRadhakrishnan/HopBack/internal/brief"
-	"github.com/NandavardhanRadhakrishnan/HopBack/internal/launcher"
-	"github.com/NandavardhanRadhakrishnan/HopBack/internal/model"
-	"github.com/NandavardhanRadhakrishnan/HopBack/internal/project"
-	"github.com/NandavardhanRadhakrishnan/HopBack/internal/registry"
-	"github.com/NandavardhanRadhakrishnan/HopBack/internal/session"
-	"github.com/NandavardhanRadhakrishnan/HopBack/internal/store"
+	"github.com/ndavrs/HopBack/internal/agent"
+	"github.com/ndavrs/HopBack/internal/brief"
+	"github.com/ndavrs/HopBack/internal/launcher"
+	"github.com/ndavrs/HopBack/internal/model"
+	"github.com/ndavrs/HopBack/internal/project"
+	"github.com/ndavrs/HopBack/internal/registry"
+	"github.com/ndavrs/HopBack/internal/session"
+	"github.com/ndavrs/HopBack/internal/store"
 )
 
 func addHumanCommands(root *cobra.Command, a *App) {

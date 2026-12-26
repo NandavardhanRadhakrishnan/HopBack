@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/NandavardhanRadhakrishnan/HopBack/internal/fsutil"
-	"github.com/NandavardhanRadhakrishnan/HopBack/internal/protocol"
+	"github.com/ndavrs/HopBack/internal/fsutil"
+	"github.com/ndavrs/HopBack/internal/protocol"
 )
 
 // InstallParkSkill refreshes only older, Hopback-owned copies.

@@ -4,7 +4,7 @@ package main
 import (
 	"os"
 
-	"github.com/NandavardhanRadhakrishnan/HopBack/internal/cli"
+	"github.com/ndavrs/HopBack/internal/cli"
 )
 
 func main() { os.Exit(cli.Execute()) }

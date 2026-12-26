@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/NandavardhanRadhakrishnan/HopBack/internal/model"
-	"github.com/NandavardhanRadhakrishnan/HopBack/internal/protocol"
+	"github.com/ndavrs/HopBack/internal/model"
+	"github.com/ndavrs/HopBack/internal/protocol"
 )
 
 var fixed = time.Date(2026, 11, 5, 12, 0, 0, 0, time.UTC)

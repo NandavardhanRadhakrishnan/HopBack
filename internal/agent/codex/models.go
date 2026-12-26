@@ -4,7 +4,7 @@ import (
 	"context"
 	"encoding/json"
 
-	"github.com/NandavardhanRadhakrishnan/HopBack/internal/agent"
+	"github.com/ndavrs/HopBack/internal/agent"
 )
 
 func (c *Codex) Models(ctx context.Context, dir string) agent.Catalog {

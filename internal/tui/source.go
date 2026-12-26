@@ -5,8 +5,8 @@
 package tui
 
 import (
-	"github.com/NandavardhanRadhakrishnan/HopBack/internal/agent"
-	"github.com/NandavardhanRadhakrishnan/HopBack/internal/store"
+	"github.com/ndavrs/HopBack/internal/agent"
+	"github.com/ndavrs/HopBack/internal/store"
 )
 
 // ProjectRow is one line of the project picker.
